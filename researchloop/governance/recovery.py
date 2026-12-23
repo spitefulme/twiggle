@@ -4,10 +4,13 @@ import hmac
 from uuid import uuid4
 
 from django.db import transaction
-from django.db.models import F
+from django.db.models import F, Q
 
+from researchloop.analysis import delivery as analysis_delivery
 from researchloop.analysis.models import AnalysisCohort, AnalysisJob, AnalysisResult
 from researchloop.evidence_delivery.models import (
+    AnalysisDisplayNames,
+    Receipt,
     Candidate,
     DownloadGrant,
     Export,
@@ -100,6 +103,60 @@ def _analysis(workspace_id):
     return rows
 
 
+def _collect_caption_subjects(cohort, caption, workspace_id, subjects_by_cohort, identity):
+    version = PublishedVersion.objects.filter(pk=caption.version_id,
+        study_id=caption.study_id, study__workspace_id=workspace_id,
+        study__method='card-sort', frozen_revision=cohort.frozen_revision_id).first()
+    if version is None:
+        raise Problem('RECOVERY_RECONCILIATION_PENDING', 409)
+    try:
+        subjects_by_cohort[identity] = analysis_delivery.recovery_card_subjects(cohort, version.content)
+    except Problem as error:
+        raise Problem('RECOVERY_RECONCILIATION_PENDING', 409) from error
+
+
+def _caption_delivery(workspace_id):
+    """Inventory the same persisted captions and all their content-bearing ACKs."""
+    captions = list(AnalysisDisplayNames.objects.filter(workspace_id=workspace_id))
+    by_id = {str(row.pk): row for row in captions}
+    cohorts = {str(row.pk): row for row in AnalysisCohort.objects.filter(
+        workspace_id=workspace_id, pk__in=[row.cohort_id for row in captions])}
+    rows, subjects_by_cohort = [], {}
+    for caption in captions:
+        cohort = cohorts.get(str(caption.cohort_id))
+        if (cohort is None or cohort.study_id != caption.study_id or
+                cohort.version_id != caption.version_id or
+                not AnalysisResult.objects.filter(pk=caption.analysis_id, cohort=cohort).exists() or
+                not AnalysisJob.objects.filter(pk=caption.job_id, cohort=cohort,
+                    workspace_id=workspace_id, version_id=caption.version_id).exists()):
+            # No fabricated empty attribution for an orphan restored caption.
+            raise Problem('RECOVERY_RECONCILIATION_PENDING', 409)
+        identity = str(cohort.pk)
+        if identity not in subjects_by_cohort:
+            _collect_caption_subjects(cohort, caption, workspace_id, subjects_by_cohort, identity)
+        rows.append(_row('analysis-display-names', caption.pk, caption.study_id,
+            caption.version_id, subjects=subjects_by_cohort[identity],
+            parents=[caption.cohort_id, caption.analysis_id, caption.job_id]))
+    studies = list(map(str, Study.objects.filter(workspace_id=workspace_id).values_list('pk', flat=True)))
+    acknowledgements = Receipt.objects.filter(scope__startswith='analysis-display-names:').filter(
+        Q(object_id__in=[row.pk for row in captions]) | Q(acknowledgement__studyId__in=studies))
+    for receipt in acknowledgements:
+        caption = by_id.get(str(receipt.object_id))
+        if caption is None:
+            raise Problem('RECOVERY_RECONCILIATION_PENDING', 409)
+        binding = {'studyId': caption.study_id, 'versionId': caption.version_id,
+                   'jobId': caption.job_id, 'cohortId': caption.cohort_id,
+                   'analysisId': caption.analysis_id}
+        if (receipt.scope != 'analysis-display-names:' + str(caption.job_id) or
+                not isinstance(receipt.acknowledgement, dict) or any(
+                    receipt.acknowledgement.get(key) != str(value) for key, value in binding.items())):
+            raise Problem('RECOVERY_RECONCILIATION_PENDING', 409)
+        rows.append(_row('display-name-receipt', receipt.pk, caption.study_id,
+            caption.version_id, subjects=subjects_by_cohort[str(caption.cohort_id)],
+            parents=[caption.pk]))
+    return rows
+
+
 def _delivery(workspace_id):
     scope = Selection.objects.filter(workspace_id=workspace_id)
     rows = [
@@ -144,11 +201,15 @@ def _delivery(workspace_id):
 
 
 def _inventory(workspace_id):
+    # Validate caption-owned attribution before generic rows can seal it or
+    # encounter a malformed restored subject list outside the owner boundary.
+    captions = _caption_delivery(workspace_id)
     return sorted(
         _owned_definitions(workspace_id)
         + _participants(workspace_id)
         + _analysis(workspace_id)
         + _delivery(workspace_id)
+        + captions
     )
 
 

@@ -1,5 +1,6 @@
 **
 !Dockerfile
+!Dockerfile.notices
 !package.json
 !package-lock.json
 !requirements
@@ -14,5 +15,14 @@
 !tests
 !tests/portable
 !tests/portable/**
+!docs
+docs/**
+!docs/shared-icons.md
+!third_party
+third_party/**
+!third_party/lucide
+third_party/lucide/**
+!third_party/lucide/LICENSE
+!third_party/lucide/provenance.json
 **/__pycache__
 **/*.pyc

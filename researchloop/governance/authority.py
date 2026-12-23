@@ -30,14 +30,28 @@ def seal(value):
     ).hexdigest()
 
 
+def operational():
+    """Read configuration never confers private admission authority."""
+    return bool(getattr(settings, "U5_OPERATIONAL_ROOT", None))
+
+
 def configured():
     return _configured_path() is not None
 
 
+def admission_available():
+    if operational():
+        from researchloop.governance.operational import admission_held
+        return admission_held()
+    return bool(getattr(settings, "U1_ALLOW_SYNTHETIC", False) and configured())
+
+
 def _configured_path():
-    return getattr(settings, "U5_AUTHORITY_ROOT", None) or os.environ.get(
-        "U5_AUTHORITY_ROOT"
-    )
+    private = getattr(settings, "U5_OPERATIONAL_ROOT", None)
+    legacy = getattr(settings, "U5_AUTHORITY_ROOT", None) or os.environ.get("U5_AUTHORITY_ROOT")
+    if private and legacy:
+        raise Unavailable()
+    return private or legacy
 
 
 class Unavailable(Problem):
@@ -46,7 +60,9 @@ class Unavailable(Problem):
 
 
 def _root():
-    if not getattr(settings, "U1_ALLOW_SYNTHETIC", False) or not configured():
+    if (not operational() and not getattr(settings, "U1_ALLOW_SYNTHETIC", False)) or not configured():
+        raise Unavailable()
+    if operational() and getattr(settings, "U1_ALLOW_SYNTHETIC", False):
         raise Unavailable()
     root = Path(_configured_path())
     info = root.lstat()
@@ -99,6 +115,13 @@ def read(workspace_id, *, initialize=False):
             raise Unavailable()
         entries = value["entries"]
         if not isinstance(entries, list):
+            raise Unavailable()
+        if operational() and (value['epoch'] != 0 or any(
+            item.get('kind') != 'study' or item.get('subject') != item.get('study')
+            or set(item) != {'sequence','id','kind','subject','study','sessions','versions','actor','run'}
+            or not isinstance(item.get('run'),str) or len(item['run']) != 64
+            for item in entries
+        )):
             raise Unavailable()
         for index, item in enumerate(entries, 1):
             if item["sequence"] != index or item["kind"] not in {"study", "expiry"}:
@@ -167,6 +190,13 @@ def journal_value(
 def publish(
     workspace_id, epoch, entries, manifest="", *, restore_state="", completion=""
 ):
+    if not admission_available():
+        raise Unavailable()
+    if operational():
+        if epoch != 0 or manifest or restore_state or completion:
+            raise Unavailable()
+        from researchloop.governance.operational import assert_publication
+        assert_publication(workspace_id, entries)
     if not _valid_restore_frame(epoch, manifest, restore_state, completion):
         raise Unavailable()
     value = journal_value(

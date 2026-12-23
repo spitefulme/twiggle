@@ -1,5 +1,7 @@
 import copy
-from researchloop.participation.sort_state import ordered_snapshot
+from researchloop.participation.sort_state import (
+    complete_validated, ordered_snapshot, placeholder_group_ids, next_placeholder_number,
+)
 from researchloop.participation import tree_state
 
 
@@ -31,6 +33,28 @@ def initial_state(version):
     }
 
 
+def card_view(working, content, undo_id=None):
+    state = ordered_snapshot(working, content)
+    return {
+        "mode": content["mode"],
+        "instructionText": content["instructionText"],
+        "cards": content["cards"],
+        "groups": state["groups"],
+        "unassignedCardIds": [
+            p["cardId"]
+            for p in sorted(state["placements"], key=lambda p: p["order"])
+            if p["groupId"] is None
+        ],
+        "membership": state["membership"],
+        "placements": state["placements"],
+        "groupOrder": state["groupOrder"],
+        "undoOperationId": undo_id,
+        "complete": complete_validated(state, content),
+        "placeholderGroupIds": placeholder_group_ids(state, content),
+        "nextGroupNumber": next_placeholder_number(state),
+    }
+
+
 def participant_view(session):
     content = session.version.content
     if session.version.study.method == "tree-test-v2":
@@ -45,21 +69,7 @@ def participant_view(session):
             inverse_data__isnull=False,
             undone_by__isnull=True,
         ).first()
-        return {
-            "mode": content["mode"],
-            "instructionText": content["instructionText"],
-            "cards": content["cards"],
-            "groups": state["groups"],
-            "unassignedCardIds": [
-                p["cardId"]
-                for p in sorted(state["placements"], key=lambda p: p["order"])
-                if p["groupId"] is None
-            ],
-            "membership": state["membership"],
-            "placements": state["placements"],
-            "groupOrder": state["groupOrder"],
-            "undoOperationId": undo.operation_id if undo else None,
-        }
+        return card_view(session.state, content, undo.operation_id if undo else None)
     task = next(
         (t for t in session.state["tasks"] if t["terminalCategory"] == "incomplete"),
         None,
@@ -89,6 +99,7 @@ def session_data(session):
         "sessionId": str(session.pk),
         "versionId": str(session.version_id),
         "method": session.version.study.method,
+        "studyTitle": session.version.study.title,
         "revision": session.revision,
         "saveState": "saved",
         "status": session.status,

@@ -7,7 +7,9 @@ import json
 from researchloop.cards.labels import validate_label
 from researchloop.interaction.errors import Problem
 from researchloop.interaction.thin_bounds import identifier
-from researchloop.participation.sort_state import ordered_snapshot, validate_snapshot
+from researchloop.participation.sort_state import (
+    next_placeholder_number, ordered_snapshot, validate_snapshot,
+)
 
 
 def state_digest(state):
@@ -24,7 +26,7 @@ def apply(state, content, operation, operation_id):
         "move-card": move_card,
         "move-group": move_group,
         "create-group": create_group,
-        "create-subgroup": create_group,
+        "create-subgroup": create_subgroup,
         "rename-group": rename_group,
         "delete-group": delete_group,
     }
@@ -153,16 +155,36 @@ def move_group(state, content, payload, operation_id):
     place_group(state, node, payload["targetParentGroupId"], payload.get("targetIndex"))
 
 
-def create_group(state, content, payload, operation_id):
-    fields(payload, {"elementId", "label"}, {"parentGroupId", "targetIndex"})
+def create_subgroup(state, content, payload, operation_id):
+    create_group(state, content, payload, operation_id, allow_target=True)
+
+
+def create_group(state, content, payload, operation_id, *, allow_target=False):
+    fields(payload, {"elementId"}, {"label", "parentGroupId", "targetIndex", "targetCardId"})
     if content["mode"] == "closed":
         raise Problem("MODE_FORBIDDEN")
     if len(state["groups"]) >= 100:
         raise Problem("LIMIT_EXCEEDED")
-    validate_label(payload["label"], participant=True)
+    number = next_placeholder_number(state)
+    label = validate_label(
+        payload["label"] if "label" in payload else f"Group {number}",
+        participant=True,
+    )
     parent = payload.get("parentGroupId")
     parent_allowed(state, content, parent)
     element = payload["elementId"]
+    if "targetCardId" in payload:
+        target = payload["targetCardId"]
+        # Root pairs require an Unsorted target; subgroup pairs bind to the
+        # target's CURRENT direct parent. Never reinterpret a stale gesture.
+        if (
+            element not in state["membership"]
+            or target not in state["membership"]
+            or target == element
+            or (parent is None if allow_target else parent is not None)
+            or state["membership"][target] != parent
+        ):
+            raise Problem("INVALID_OPERATION")
     source = None if element in state["membership"] else owned(state, content, element)
     group_id = "p" + hashlib.sha256(operation_id.encode()).hexdigest()[:22]
     identifier(group_id)
@@ -170,13 +192,18 @@ def create_group(state, content, payload, operation_id):
         raise Problem("DUPLICATE_ID")
     node = {
         "groupId": group_id,
-        "label": payload["label"],
+        "label": label,
         "owner": "participant",
         "parentGroupId": parent,
         "order": len(group_siblings(state, parent)),
     }
     state["groups"].append(node)
+    state["nextGroupNumber"] = next_placeholder_number(state)
     state["groupOrder"].append({"groupId": group_id, "order": node["order"]})
+    if "targetCardId" in payload:
+        # Target first, dragged card second; both belong to this one snapshot
+        # transformation, inverse, persisted operation and revision.
+        place_card(state, payload["targetCardId"], group_id)
     if source is None:
         place_card(state, element, group_id)
     else:
@@ -187,7 +214,9 @@ def create_group(state, content, payload, operation_id):
 def rename_group(state, content, payload, operation_id):
     fields(payload, {"groupId", "label"})
     node = owned(state, content, payload["groupId"])
+    number = next_placeholder_number(state)
     node["label"] = validate_label(payload["label"], participant=True)
+    state["nextGroupNumber"] = max(number, next_placeholder_number(state))
 
 
 def delete_group(state, content, payload, operation_id):
@@ -200,6 +229,7 @@ def delete_group(state, content, payload, operation_id):
         "unassign",
     }:
         raise Problem("INVALID_OPERATION")
+    state["nextGroupNumber"] = next_placeholder_number(state)
     parent = node.get("parentGroupId")
     for child in list(group_siblings(state, node["groupId"])):
         place_group(state, child, parent)

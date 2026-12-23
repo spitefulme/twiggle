@@ -26,7 +26,7 @@ from researchloop.participation.projections import (
 )
 from researchloop.participation import sort_operations, sort_state, tree_state
 from researchloop.studies.models import PublishedVersion, Study
-from researchloop.studies.services import digest
+from researchloop.studies.services import digest, recruitment_study
 from researchloop.trees import services as trees
 from researchloop.governance.services import check_suppression
 
@@ -66,38 +66,49 @@ def throttle(source):
     bucket.save()
 
 
-def start(token, data, source, key=None, attempt_accounted=False):
+def start(token, data, source, key=None, attempt_accounted=False, *, version_id=None):
     if not attempt_accounted:
         throttle(source)
     with transaction.atomic():
-        return allocate(token, data, source, key)
+        return allocate(token, data, source, key, version_id=version_id)
 
 
-def allocate(token, data, source, key=None):
+def allocate(token, data, source, key=None, *, version_id=None):
     if data != {"accepted": True}:
         raise Problem("CONSENT_REQUIRED", 403)
     key = key or secrets.token_urlsafe(24)
-    study = (
-        Study.objects.select_for_update()
-        .filter(recruitment_digest=digest(token))
-        .first()
-    )
+    study = recruitment_study(token, version_id, lock=True)
     if study is None:
         raise Problem("NOT_AVAILABLE", 403)
-    intent_digest = digest(token + ":" + key)
+    intent_scope = token if version_id is None else f"{token}:version:{version_id}"
+    intent_digest = digest(intent_scope + ":" + key)
     intent = (
         StartIntent.objects.select_related("session__version__study")
         .filter(key_digest=intent_digest)
         .first()
     )
     if intent:
-        check_subject(intent.session)
+        if version_id is not None:
+            if intent.session.version_id != version_id or intent.session.version.study_id != study.pk:
+                raise Problem("NOT_AVAILABLE", 403)
+            if intent.session.status == "active":
+                writable(intent.session)
+            else:
+                check_subject(intent.session)
+                if intent.session.version.state == "revoked":
+                    raise Problem("REVOKED", 423)
+        else:
+            check_subject(intent.session)
         return {
             **session_data(intent.session),
             "sessionCapability": session_token(intent.session.pk),
         }
     check_suppression(study.workspace_id)
+    from researchloop.governance.operational import assert_source
+    assert_source(study.workspace_id, study.pk)
     if study.state != "open" or study.current_version_id is None:
+        raise Problem("NOT_AVAILABLE", 403)
+    if version_id is not None and version_id != study.current_version_id:
         raise Problem("NOT_AVAILABLE", 403)
     version = PublishedVersion.objects.select_for_update().get(
         pk=study.current_version_id
@@ -162,6 +173,8 @@ def writable(session):
 
 
 def check_subject(session):
+    from researchloop.governance.operational import assert_source
+    assert_source(session.version.study.workspace_id, session.version.study_id, [session.pk])
     _, suppressed = check_suppression(session.version.study.workspace_id)
     if str(session.pk) in suppressed:
         raise Problem("SESSION_UNAVAILABLE", 410)
@@ -279,6 +292,12 @@ def apply_sort(session, data, key):
     if sort_operations.state_digest(state) != prior.inverse_data["resultDigest"]:
         raise Problem("UNDO_CONFLICT", 409)
     restored = copy.deepcopy(prior.inverse_data["priorState"])
+    # Undo restores the arrangement, not the allocation watermark: a new
+    # intent must never reuse a default number already observed by this session.
+    if "nextGroupNumber" in state:
+        restored["nextGroupNumber"] = max(
+            state["nextGroupNumber"], restored.get("nextGroupNumber", 1)
+        )
     sort_state.validate_snapshot(restored, session.version.content)
     return restored, None, prior
 

@@ -23,6 +23,8 @@ class StudyDraft(models.Model):
     study = models.OneToOneField(Study, on_delete=models.PROTECT, related_name="draft")
     revision = models.PositiveIntegerField(default=1)
     method_revision = models.UUIDField(default=uuid.uuid4)
+    # Historical origin metadata, separate from the editable definition.
+    source_ia = models.JSONField(null=True, editable=False)
 
     @property
     def content(self):

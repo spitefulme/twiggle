@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from uuid import UUID
 from django.db import transaction
 from researchloop.trees.models import TreeTestRevision
-from researchloop.trees.services import validate, validate_v2
+from researchloop.trees.services import validate, validate_item_publication
 from researchloop.interaction.errors import Problem
 
 
@@ -46,7 +46,7 @@ def read_draft(reference):
 
 def _validate_publication(row):
     if row.method_format == "tree-test-v2":
-        validate_v2(row.content, publishing=True)
+        validate_item_publication(row.content)
     else:
         validate(row.content)
 

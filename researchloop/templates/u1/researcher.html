@@ -1,10 +1,74 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggle — Studies</title><link rel="stylesheet" href="/static/u1/app.css"><script type="module" src="/static/u1/researcher.mjs"></script></head>
-<body class="researcher"><a class="skip-link" href="#main" data-testid="skip-main">Skip to content</a>
-<header class="brand-header"><a class="brand" href="/" data-testid="brand-home"><span class="brand-mark" aria-hidden="true"></span>Twiggle</a><nav aria-label="Breadcrumb"><button id="studies-back" class="text-button" data-testid="studies-back">Studies</button><button id="step-back" class="text-button mobile-step-back" data-testid="step-back">‹ Basics</button><select id="mobile-step" class="mobile-task-select" aria-label="Study task" data-testid="mobile-step"></select><span id="breadcrumb"></span></nav><p id="status" class="save-status" role="status" data-state="neutral">Signed out</p><button id="header-preview" class="secondary" data-testid="header-preview" hidden>Preview</button></header>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggle</title><link rel="preload" href="/static/fonts/SourceSerif4-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/u1/app.css"><link rel="stylesheet" href="/static/u1/researcher-setup.css"><link rel="stylesheet" href="/static/u1/researcher-content.css"><link rel="stylesheet" href="/static/u1/researcher-tree-content.css"><link rel="stylesheet" href="/static/u1/card-editor-v2.css"><link rel="stylesheet" href="/static/u1/publish.css"><link rel="stylesheet" href="/static/u1/editor-corrections.css"><link rel="stylesheet" href="/static/u1/researcher-editor.css"><link rel="stylesheet" href="/static/u1/researcher-type.css"><link rel="stylesheet" href="/static/u1/studies.css"><link id="ia-shell-style" rel="stylesheet" href="/static/u4/ia-shell.css"><link rel="stylesheet" href="/static/u4/ia-tree-test.css"><link rel="stylesheet" href="/static/u2/tree.css" data-tree-styles="true"><link rel="stylesheet" href="/static/u2/analysis-names.css" data-analysis-names-style="true"><link rel="stylesheet" href="/static/u1/route-loading.css"><link rel="stylesheet" href="/static/u1/researcher-tree-r2.css"><link rel="stylesheet" href="/static/u3/item-tasks-r2.css"><link rel="stylesheet" href="/static/u3/results-r2.css"><script type="module" src="/static/u1/researcher.mjs"></script></head>
+<body class="researcher" data-view="loading"><a class="skip-link" href="#main" data-testid="skip-main">Skip to content</a>
+<header class="brand-header"><a class="brand" href="/" data-testid="brand-home"><span class="brand-mark" aria-hidden="true"></span>Twiggle</a><nav aria-label="Breadcrumb"><button id="studies-back" hidden class="text-button" data-testid="studies-back">Studies</button><button id="step-back" class="text-button mobile-step-back" data-testid="step-back" data-ui-icon="chevron-left">Basics</button><select id="mobile-step" class="mobile-task-select" aria-label="Study task" data-testid="mobile-step"></select><span id="breadcrumb"></span></nav><p id="status" class="save-status" role="status" data-state="pending"></p><button id="header-preview" class="secondary" data-testid="header-preview" hidden>Preview</button><a id="workspace-governance" class="secondary" href="/governance/" data-testid="workspace-governance" hidden>Workspace admin</a>
+<div class="tree-loading-chrome"><a href="/studies/" aria-label="Go to Studies"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 11l9-8 9 8v9h-6v-6H9v6H3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></a><div aria-hidden="true"><span></span><span></span></div><span aria-hidden="true"></span><span aria-hidden="true"></span></div>
+</header>
 <div id="error" role="alert" tabindex="-1" hidden></div><main id="main">
-<form method="post" class="signin-panel" data-testid="signin-form">{% csrf_token %}<p class="eyebrow">Research workspace</p><h1>Welcome back</h1><p class="muted">Sign in to your private Twiggle workspace.</p><label>Username<input name="username" autocomplete="username" required data-testid="signin-username"></label><label>Password<input type="password" name="password" autocomplete="current-password" required data-testid="signin-password"></label><button class="primary" data-testid="signin-submit">Sign in</button></form>
-<div id="workspace" hidden><section id="studies-view" class="studies-view"><div class="title-row"><h1>Studies</h1><button id="new-study" class="primary" data-testid="new-study">+ Create study</button></div><a id="workspace-governance" href="/governance/" data-testid="workspace-governance" hidden>Workspace administration</a><label>Search studies<input id="study-search" type="search" placeholder="Search by name" data-testid="study-search"></label><div id="study-list" class="study-list"></div></section>
-<section id="setup-view" class="setup-view" hidden><button id="setup-back" class="text-button" data-testid="setup-back">‹ Studies</button><h1>New study</h1><p class="muted">Step 1 of 5 · Basics</p><form id="create" data-testid="study-create"><label>Study title<input name="title" maxlength="120" required data-testid="study-title"></label><label>Method<select name="method" data-testid="study-method"><option value="card-sort">Closed card sort</option><option value="tree-test-v2">Tree test</option><option value="tree-test">Legacy tree test</option></select></label><p class="muted">Choose card sorting or a versioned navigation tree.</p><div class="task-footer"><span class="muted">Your study starts as a private draft.</span><button class="primary" data-testid="study-create-submit">Create study</button></div></form></section>
-<section id="editor" class="editor-layout" hidden><nav id="steps" class="step-rail" aria-label="Study steps"></nav><div class="editor-main"><div class="mobile-context"><span id="step-context" class="muted"></span></div><h1 id="editor-title" tabindex="-1">Content</h1><p id="editor-subtitle" class="muted"></p><div id="task-content"></div><details class="scope-help"><summary data-testid="scope-help">About this local study</summary><p>Private self-hosted workspace. Card sorting supports100 cards,100 total fixed and participant-owned groups combined per response, five group levels and Unicode17 labels. Participant names allow1–7 words and120 graphemes; researcher group names have no seven-word restriction. IDs:1–24 ASCII letters/digits/underscore/hyphen. Legacy tree testing retains the smaller envelope:16 resources/occurrences, four levels, one task,32 route entries and64 pre-terminal events. Admission remains1000 sessions/version.</p><p>Operational erasure and post-erasure recovery are unavailable in this installation. Read the installation limitations before collecting participant data.</p></details><div id="task-footer" class="task-footer"></div></div></section></div></main>
+<section id="route-loading" class="route-placeholder">
+ <h1>Loading…</h1><output class="loading-description">Loading…</output><div class="route-generic-shapes" aria-hidden="true"></div>
+ <div class="tree-loading-leading" aria-hidden="true"><span></span><span></span></div>
+ <output class="tree-loading-status">Loading results…</output>
+ <div class="tree-loading-shapes" aria-hidden="true">
+  <div class="tree-loading-controls"><span></span><span></span><span></span></div>
+  <div class="tree-loading-panel">
+   <div class="tree-loading-panel-head"><span></span><span></span></div>
+   <svg class="tree-loading-diagram" viewBox="0 0 1280 528" aria-hidden="true" focusable="false">
+    <path d="M36 264H110 M110 134V398 M110 134H240 M110 398H247 M240 68V200 M247 332V464 M240 68H422 M240 200H477 M247 332H390 M247 464H524 M422 24V112 M477 156V244 M390 288V376 M524 420V508 M422 24H942 M422 68H942 M422 112H942 M477 156H942 M477 200H942 M477 244H942 M390 288H942 M390 332H942 M390 376H942 M524 420H942 M524 464H942 M524 508H942"/>
+    <g>
+     <rect x="942" y="14" width="168" height="20" rx="5"/><rect x="942" y="58" width="218" height="20" rx="5"/>
+     <rect x="942" y="102" width="193" height="20" rx="5"/><rect x="942" y="146" width="213" height="20" rx="5"/>
+     <rect x="942" y="190" width="152" height="20" rx="5"/><rect x="942" y="234" width="228" height="20" rx="5"/>
+     <rect x="942" y="278" width="187" height="20" rx="5"/><rect x="942" y="322" width="245" height="20" rx="5"/>
+     <rect x="942" y="366" width="205" height="20" rx="5"/><rect x="942" y="410" width="170" height="20" rx="5"/>
+     <rect x="942" y="454" width="232" height="20" rx="5"/><rect x="942" y="498" width="185" height="20" rx="5"/>
+    </g>
+   </svg>
+   <div class="tree-loading-stack"><span></span><span></span><span></span><span></span></div>
+  </div>
+ </div>
+ <div class="tree-loading-recovery"><p id="tree-load-failure" role="alert" tabindex="-1">We couldn’t load these results.</p><button id="tree-load-retry" class="primary" type="button">Retry</button></div>
+ <div class="tree-loading-denial"><p id="tree-access-failure" role="alert" tabindex="-1">These results aren’t available to you.</p></div>
+</section>
+<section id="ia-route-loading" class="route-placeholder" hidden><h1>Information architecture</h1><output class="loading-description">Loading information architecture…</output><div aria-hidden="true"></div></section>
+<script src="/static/u1/route-start.js"></script>
+<section id="ia-route-error" aria-labelledby="ia-route-error-title" hidden><h1 id="ia-route-error-title">Information architecture unavailable</h1><p id="ia-route-error-message" role="alert" tabindex="-1"></p><button id="ia-route-retry" type="button" class="primary">Retry</button> <button id="ia-route-results" type="button" class="secondary">Go to Results</button> <a href="/studies/">Go to Studies</a></section>
+<form method="post" class="signin-panel" data-testid="signin-form" hidden>{% csrf_token %}<p class="eyebrow">Research workspace</p><h1>Welcome back</h1><p class="muted">Sign in to your private Twiggle workspace.</p><label>Username<input name="username" autocomplete="username" required data-testid="signin-username"></label><label>Password<input type="password" name="password" autocomplete="current-password" required data-testid="signin-password"></label><button class="primary" data-testid="signin-submit">Sign in</button></form>
+<div id="workspace" hidden><section id="studies-view" class="studies-view" aria-labelledby="studies-heading"><div class="title-row"><div><h1 id="studies-heading">Studies</h1><p>Card sorts and tree tests in this workspace.</p></div><button id="new-study" class="primary" data-testid="new-study" data-ui-icon="plus">Create study</button></div><label class="studies-search">Search studies<input id="study-search" type="search" placeholder="Search by name" data-testid="study-search"></label><div id="study-list" class="study-list" aria-busy="true"><p role="status">Loading studies…</p></div></section>
+<section id="setup-view" class="setup-view" aria-labelledby="setup-title" hidden>
+<button id="setup-back" type="button" class="text-button" data-testid="setup-back" data-ui-icon="chevron-left">Studies</button>
+<h1 id="setup-title">New study</h1>
+<form id="create" data-testid="study-create" novalidate>
+<label class="setup-title-label" for="study-title">Study title</label>
+<input id="study-title" name="title" maxlength="120" required placeholder="e.g. Website navigation" aria-describedby="setup-title-error" data-testid="study-title">
+<p id="setup-title-error" class="setup-field-error" hidden></p>
+<fieldset class="setup-method-fieldset"><legend>Choose a method</legend>
+<div class="setup-methods">
+<div class="setup-method-card" data-testid="setup-card-sort">
+<svg class="setup-illustration" xmlns="http://www.w3.org/2000/svg" width="176" height="80" viewBox="0 0 176 80" aria-hidden="true" focusable="false">
+<rect x="2" y="4" width="80" height="72" rx="10" fill="#e7eff8"/><rect x="94" y="4" width="80" height="72" rx="10" fill="#e7eff8"/>
+<rect x="13" y="14" width="38" height="6" rx="3" fill="#243b59"/><rect x="105" y="14" width="38" height="6" rx="3" fill="#243b59"/>
+<rect x="13" y="28" width="58" height="16" rx="4" fill="#fff"/><rect x="13" y="50" width="58" height="16" rx="4" fill="#fff"/>
+<rect x="105" y="28" width="58" height="16" rx="4" fill="#b5df46"/><rect x="105" y="50" width="58" height="16" rx="4" fill="#fff"/>
+<path d="M22 36h31m-31 22h23m71-22h27m-27 22h33" stroke="#537699" stroke-width="3" stroke-linecap="round"/>
+</svg>
+<label class="setup-method-heading"><input type="radio" name="method" value="card-sort" checked aria-describedby="setup-sort-benefits" data-testid="study-method"><span>Card sort</span></label>
+<ul id="setup-sort-benefits"><li>Group related content</li><li>Find useful categories</li><li>Compare grouping patterns</li></ul>
+</div>
+<div class="setup-method-card" data-testid="setup-tree-test">
+<svg class="setup-illustration" xmlns="http://www.w3.org/2000/svg" width="176" height="80" viewBox="0 0 176 80" aria-hidden="true" focusable="false">
+<path d="M88 19v15H36v19m52-19h52v19" fill="none" stroke="#b8cbe0" stroke-width="4" stroke-linejoin="round"/>
+<path d="M88 19v15h52v19" fill="none" stroke="#243b59" stroke-width="4" stroke-linejoin="round"/>
+<rect x="61" y="3" width="54" height="22" rx="6" fill="#e7eff8"/><rect x="9" y="53" width="54" height="24" rx="6" fill="#e7eff8"/><rect x="113" y="53" width="54" height="24" rx="6" fill="#b5df46"/>
+<path d="M76 14h24M23 65h26" stroke="#537699" stroke-width="3" stroke-linecap="round"/><path d="m133 65 5 5 10-11" fill="none" stroke="#243b59" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<label class="setup-method-heading"><input type="radio" name="method" value="tree-test-v2" aria-describedby="setup-tree-benefits" data-testid="setup-method-tree"><span>Tree test</span></label>
+<ul id="setup-tree-benefits"><li>Try navigation tasks</li><li>See where people get lost</li><li>Compare navigation paths</li></ul>
+</div>
+</div>
+</fieldset>
+<p id="setup-error" class="setup-field-error" role="alert" tabindex="-1" data-testid="setup-error" hidden></p>
+<div class="setup-actions"><p class="setup-secondary">Private until published.</p><button type="button" class="secondary" data-testid="setup-cancel">Cancel</button><button type="submit" class="primary" data-testid="study-create-submit"><span class="setup-submit-wide">Create draft · add cards</span><span class="setup-submit-small">Create draft</span></button></div>
+</form></section>
+<section id="editor" class="editor-layout" hidden><nav id="steps" class="step-rail" aria-label="Study steps"></nav><div class="editor-main"><div class="mobile-context"><span id="step-context" class="muted"></span></div><h1 id="editor-title" tabindex="-1">Content</h1><p id="editor-subtitle" class="muted"></p><div id="task-content"></div><details class="scope-help"><summary data-testid="scope-help">About this local study</summary><p>Private self-hosted workspace. Card sorting supports100 cards,100 total fixed and participant-owned groups combined per response, five group levels and Unicode17 labels. Participant names allow1–7 words and120 graphemes; researcher group names have no seven-word restriction. IDs:1–24 ASCII letters/digits/underscore/hyphen. Legacy tree testing retains the smaller envelope:16 item names and 16 placements, four levels, one task,32 route entries and64 pre-terminal events. Admission remains1000 sessions/version.</p><p>Operational erasure and post-erasure recovery are unavailable in this installation. Read the installation limitations before collecting participant data.</p></details><div id="task-footer" class="task-footer"></div></div></section></div></main>
 <dialog id="confirmation" aria-labelledby="confirmation-title"><h2 id="confirmation-title"></h2><p id="confirmation-copy"></p><div class="dialog-actions"><button id="confirm-action" class="primary" data-testid="confirm-action">Confirm</button><button id="confirm-cancel" class="secondary" data-testid="confirm-cancel">Cancel</button></div></dialog></body></html>

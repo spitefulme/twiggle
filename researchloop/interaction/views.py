@@ -8,11 +8,12 @@ from django.db import transaction, DatabaseError
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_safe
 
 from researchloop.identity.services import authorize
 from researchloop.interaction.errors import Problem
 from researchloop.studies import services
-from researchloop.studies.models import MutationReceipt, Study
+from researchloop.studies.models import MutationReceipt, PublishedVersion, Study
 
 
 def problem(error):
@@ -38,6 +39,8 @@ def problem(error):
 
 
 def api(request, path=""):
+    parts = path.rstrip("/").split("/")
+    rehearsal_request = len(parts) == 3 and parts[0] == "studies" and parts[2] == "rehearsal"
     try:
         from researchloop.governance.readiness import assert_fresh_local
 
@@ -62,6 +65,10 @@ def api(request, path=""):
         if analysis_views.handles(path):
             return analysis_views.response(request, path)
         parts = path.split("/")
+        if len(parts) == 3 and parts[0] == "studies" and parts[2] == "rehearsal":
+            from researchloop.participation.preview import response
+
+            return governed_study_response(request, path, lambda: response(request, parts[1]))
         if len(parts) >= 3 and parts[0] == "workspaces" and parts[2] == "erasure-cases":
             from researchloop.interaction.governance_views import case_response
 
@@ -149,9 +156,8 @@ def api(request, path=""):
             and path.endswith("/sessions")
             and request.method == "POST"
         ):
-            study = Study.objects.filter(
-                recruitment_digest=services.digest(path.split("/")[1])
-            ).first()
+            version_id = uuid.UUID(parts[3]) if len(parts) == 5 and parts[2] == "versions" else None
+            study = services.recruitment_study(parts[1], version_id)
             if study is not None:
                 return gated_response(
                     study.workspace_id, lambda: mutation(request, path)
@@ -166,7 +172,7 @@ def api(request, path=""):
             request, path, lambda: JsonResponse(read(request, path), safe=False)
         )
     except Problem as error:
-        if error.status in {401, 403, 404}:
+        if error.status in {401, 403, 404} and not rehearsal_request:
             from researchloop.governance.services import record_audit
 
             try:
@@ -186,12 +192,24 @@ def api(request, path=""):
 
 def mutation(request, path):
     key = request.headers.get("Idempotency-Key", "")
-    if not 16 <= len(key) <= 128 or len(request.body) > 262144:
-        raise Problem("INVALID_REQUEST", 422)
-    data = json.loads(request.body or b"{}")
-    if not isinstance(data, dict):
+    if not 16 <= len(key) <= 128:
         raise Problem("INVALID_REQUEST", 422)
     parts = path.split("/")
+    wide_tree = (request.method == "PATCH" and len(parts) == 4
+                 and parts[0] == "studies" and parts[2:] == ["tree-v2", "draft"])
+    if wide_tree:
+        from researchloop.interaction.tree_views import require_tree
+        from researchloop.trees.transport import TREE_DEFINITION_BYTES, read_tree_body
+
+        require_tree(services.get_study(request.user, parts[1]))
+        body = read_tree_body(request, TREE_DEFINITION_BYTES)
+    else:
+        body = request.body
+        if len(body) > 262144:
+            raise Problem("INVALID_REQUEST", 422)
+    data = json.loads(body or b"{}")
+    if not isinstance(data, dict):
+        raise Problem("INVALID_REQUEST", 422)
     if parts[0] in {"participant", "recruit"}:
         from researchloop.participation import services as participation
 
@@ -208,7 +226,9 @@ def mutation(request, path):
             }.get(parts[2])
             if function:
                 return JsonResponse(function(parts[1], data, key))
-        if len(parts) == 3 and parts[0] == "recruit" and parts[2] == "sessions":
+        pinned = len(parts) == 5 and parts[2] == "versions" and parts[4] == "sessions"
+        shared = len(parts) == 3 and parts[2] == "sessions"
+        if parts[0] == "recruit" and (pinned or shared):
             return JsonResponse(
                 participation.start(
                     parts[1],
@@ -218,6 +238,7 @@ def mutation(request, path):
                     attempt_accounted=getattr(
                         request, "u1_start_attempt_counted", False
                     ),
+                    version_id=uuid.UUID(parts[3]) if pinned else None,
                 ),
                 status=201,
             )
@@ -233,14 +254,14 @@ def mutation(request, path):
             # Lock before checking receipts: a prior receipt never grants access.
             with transaction.atomic():
                 lock_administrator(request.user, int(parts[1]))
-                return authenticated_mutation(request, path, parts, data, key)
+                return authenticated_mutation(request, path, parts, data, key, body)
         authorize(request.user)
-    if len(parts) >= 2 and parts[0] == "studies":
+    if not wide_tree and len(parts) >= 2 and parts[0] == "studies":
         services.get_study(request.user, parts[1])
-    return authenticated_mutation(request, path, parts, data, key)
+    return authenticated_mutation(request, path, parts, data, key, body)
 
 
-def authenticated_mutation(request, path, parts, data, key):
+def authenticated_mutation(request, path, parts, data, key, body):
     actor = (
         str(request.user.pk)
         if request.user.is_authenticated
@@ -251,7 +272,7 @@ def authenticated_mutation(request, path, parts, data, key):
     )
     fingerprint = hashlib.sha256(
         (request.method + path).encode()
-        + request.body
+        + body
         + request.headers.get("If-Match", "").encode()
     ).hexdigest()
     with transaction.atomic():
@@ -354,15 +375,22 @@ def read(request, path):
         return {"researcherId": str(request.user.pk), "role": member.role}
     if path == "studies":
         member = authorize(request.user)
-        return [
-            services.draft_data(s)
-            for s in Study.objects.filter(workspace_id=member.workspace_id).exclude(
+        studies = list(
+            Study.objects.filter(workspace_id=member.workspace_id).exclude(
                 state="deleted"
             )
+        )
+        # Additive read-only aggregate: one bounded query set for all cards.
+        summaries = services.listing_summaries(member.workspace_id, studies)
+        return [
+            {**services.draft_data(s), "currentVersionSummary": summaries[s.pk]}
+            for s in studies
         ]
     parts = path.split("/")
     if len(parts) == 2 and parts[0] == "studies":
-        return services.draft_data(services.get_study(request.user, parts[1]))
+        return services.draft_data(services.get_study(request.user, parts[1]), author=request.user)
+    if len(parts) == 3 and parts[0] == "studies" and parts[2] == "publication":
+        return services.publication(request.user, parts[1])
     if len(parts) == 3 and parts[0] == "studies" and parts[2] == "results":
         services.get_study(request.user, parts[1])
         raise Problem("FULL_ANALYSIS_UNAVAILABLE", 503)
@@ -382,7 +410,7 @@ def minimal_response(request, path):
 def governed_study_response(request, path, produce):
     from researchloop.governance.authority import Unavailable, configured
     from researchloop.governance.models import Ledger
-    from researchloop.governance.services import check_suppression
+    from researchloop.governance.services import check_suppression, read_delivery_fence
 
     if not (path == "studies" or path.startswith("studies/")):
         return produce()
@@ -402,7 +430,10 @@ def governed_study_response(request, path, produce):
         return produce()
 
     def checked():
-        check_suppression(workspace_id)
+        if len(parts) == 3 and parts[2] == "rehearsal":
+            read_delivery_fence(workspace_id)
+        else:
+            check_suppression(workspace_id)
         return produce()
 
     return gated_response(workspace_id, checked)
@@ -427,16 +458,41 @@ def gated_response(workspace_id, producer):
         raise
 
 
+@require_safe
 @ensure_csrf_cookie
 def shell(request):
     return render(request, "u1/researcher.html")
 
 
+@require_safe
 @ensure_csrf_cookie
-def participant_shell(request, capability):
-    return render(request, "u1/participant.html")
+def preview_shell(request):
+    response = render(request, "u1/preview.html")
+    response["Cache-Control"] = "no-store"
+    return response
 
 
+@require_safe
+@ensure_csrf_cookie
+def participant_shell(request, capability, version_id=None):
+    study = None
+    if version_id is not None:
+        study = services.recruitment_study(capability, version_id)
+        if study is None or (
+            not request.path.endswith("/declined")
+            and not PublishedVersion.objects.filter(
+                pk=version_id, state="open", study__state="open",
+                study__current_version_id=version_id,
+            ).exists()
+        ):
+            return render(request, "u1/recruitment_unavailable.html")
+    elif request.path.startswith("/recruit/"):
+        study = services.recruitment_study(capability)
+    method = study.method if study and study.current_version_id and study.state != "deleted" else ""
+    return render(request, "u1/participant.html", {"recruitment_method": method})
+
+
+@require_safe
 def health(request, readiness=False):
     if not readiness:
         return JsonResponse({"alive": True})

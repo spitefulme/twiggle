@@ -1,0 +1,103 @@
+{
+  "package": "lucide",
+  "version": "1.84.0",
+  "license": "ISC",
+  "registry": "https://registry.npmjs.org/lucide/-/lucide-1.84.0.tgz",
+  "integrity": "sha512-V3+9TKw/0DkvgvdNgm3pYg1utGXFKdnB5edmZ+y4EajFam5MwxHnZfsOsvm3VXVWKeroLISh3R2mFoFHBNfMvQ==",
+  "tarballSha256": "3988e9d3877f3da5951ef247c8aad1cce4081837c2d205e66c7730b8769038ce",
+  "sourceModuleSha256": {
+    "triangle-alert": {"module": "triangle-exclamation-point.mjs", "sha256": "72ec2f0589e79965480da757d1640dc13b8053f6c8b03c45d37bef3e218ca2a5"},
+    "home": {
+      "module": "house.mjs",
+      "sha256": "880731e317f01f9f6e8636b8bfd7658086b060db7664bf312990fe7f2c4caaba"
+    },
+    "settings": {
+      "module": "settings.mjs",
+      "sha256": "a1d2f98d1f12dfd4f4129fa9d4eebf1701309ac634b9161947b3270538299f19"
+    },
+    "check": {
+      "module": "check.mjs",
+      "sha256": "b60baa017ed87786b980d9681f23f5faddd504027797cc164ec6eca82981685f"
+    },
+    "x": {
+      "module": "x.mjs",
+      "sha256": "6a741b9940a4d088b7ad148abca182605250c49062b9a344369cf91922bce021"
+    },
+    "grip-vertical": {
+      "module": "grip-vertical.mjs",
+      "sha256": "006aac252d1d6b5e63a1e0173d266086e02dbcbc2c0525ae44bc7218a2dc177a"
+    },
+    "ellipsis-vertical": {
+      "module": "ellipsis-vertical.mjs",
+      "sha256": "59afb3ec9b242bde92497108a17f2527c19b2555f8e0a239e63bee61e8838045"
+    },
+    "chevron-right": {
+      "module": "chevron-right.mjs",
+      "sha256": "300a64acf36b3002c45a48ced45172e0ff2c2c9b3155b79e87ba5428af8c10a0"
+    },
+    "chevron-down": {
+      "module": "chevron-down.mjs",
+      "sha256": "0c67fc885733cb365eea1bec07bfc429435ff3816a5329d7c3b4712fed5d58ad"
+    },
+    "chevron-left": {
+      "module": "chevron-left.mjs",
+      "sha256": "f72974c1ff319173f4009db193afb97a82bd1dffdc873201b0f5c9d5bcb34802"
+    },
+    "arrow-left": {
+      "module": "arrow-left.mjs",
+      "sha256": "4743009e417abd0c4978a35ba3753e92def9b29f352792972243ac7f4a88c08a"
+    },
+    "arrow-right": {
+      "module": "arrow-right.mjs",
+      "sha256": "c39d4bb57f9680b0b55308724c656ab49e033c1fb19fd8ce47f16b04c379c2de"
+    },
+    "arrow-up": {
+      "module": "arrow-up.mjs",
+      "sha256": "8e46c6f5943a261ebcf4118eb1cf33131a6c3e76b3c2522d4e0fec785785a456"
+    },
+    "arrow-down": {
+      "module": "arrow-down.mjs",
+      "sha256": "3afcbba5ab8ae02ac0d2c19136c613acbc9d0b0d31c77896beee21e099124b65"
+    },
+    "hand": {
+      "module": "hand.mjs",
+      "sha256": "37b9c97208b3e340739bc4d17175187385a02be885f91b4214a4608b5ba2309f"
+    },
+    "plus": {
+      "module": "plus.mjs",
+      "sha256": "1c3d8423b6c8d2a28d3a4a0190cd853ab9754b4bab69ccac2387c0a827d23a66"
+    },
+    "minus": {
+      "module": "minus.mjs",
+      "sha256": "ce96bfc64b6997b729f3ec82f824e2ab8270c273f4070c3c389c9fed643a762f"
+    },
+    "circle-help": {
+      "module": "circle-question-mark.mjs",
+      "sha256": "c2fc790da9c8d36c6ea074b870c2d0ab8e708a9ebc8a521920a55dcbd14a47eb"
+    },
+    "lock-keyhole": {
+      "module": "lock-keyhole.mjs",
+      "sha256": "7995690c821f155e84e7f2d92cd84fe12537daf1bd112479025e3cf7d68f666b"
+    },
+    "shuffle": {
+      "module": "shuffle.mjs",
+      "sha256": "f7403fce338968518f5ebfab5740f114bd84f6f7904879651ea4e905ef55e89f"
+    },
+    "user-round": {
+      "module": "user-round.mjs",
+      "sha256": "090c62feb1e1dc6cb57f2534a91b4e76eb1460895c207edbc7665ce58ef09ac2"
+    },
+    "clock": {
+      "module": "clock.mjs",
+      "sha256": "eb9b50a6149f4c4befd2e9becf26ab3a2775f9a4eb0efc233323110260d4203f"
+    },
+    "circle-check": {
+      "module": "circle-check.mjs",
+      "sha256": "1c39f0fe1f2fef16f18245b87d6f724a15466c80f44ae6ce2439354b40f341c9"
+    },
+    "maximize": {
+      "module": "maximize.mjs",
+      "sha256": "57096c22fe0b450fc34d65376eb8cf16aaa1c08f4da821c83534734770d00cb1"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import {element} from '../u1/api.mjs';
 
-export function renderTree({area, session, header, control, act, review, recover, pending}) {
+export function renderTree({area, session, header, control, act, submit, recover, pending}) {
   const view = session.state ?? session.participantView;
   const index = Math.min(view.completedTasks + 1, view.taskCount);
   const panel = element('section', '', {class:'tree-panel','aria-label':'Tree task'});
@@ -11,10 +11,10 @@ export function renderTree({area, session, header, control, act, review, recover
     return;
   }
   if (!view.activeTaskId) {
-    panel.append(element('h2','Tasks completed',{tabindex:'-1'}),control('Review and submit','participant-review',review,'primary'));
+    panel.append(element('h2','Tasks completed',{tabindex:'-1'}),control('Submit','participant-submit',submit,'primary'));
     return;
   }
-  panel.append(element('p',view.instructionText,{class:'muted'}),
+  panel.append(element('p',view.instructionText,{class:'muted participant-instruction-text','data-testid':'study-instructions'}),
     element('h2',view.prompt,{tabindex:'-1'}));
   if (!view.taskStarted) {
     panel.append(control('Start task','task-start',()=>act('task-start',{}),'primary'));

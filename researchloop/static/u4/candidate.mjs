@@ -1,4 +1,7 @@
 import { element } from '../u1/api.mjs';
+import { resultsLifecycle } from './results-navigation.mjs';
+
+export { iaEditor } from './ia-editor.mjs';
 
 export function candidateEditor(initial, { checked, denied, current }) {
   let saved = initial, working = structuredClone(initial.editableTopology), pending = null, busy = false;
@@ -60,22 +63,24 @@ export function candidateEditor(initial, { checked, denied, current }) {
     status.textContent = 'Saving candidate changes…';
     try {
       const { result } = await checked(path, intent.request);
+      if(!root.isConnected||!current())return;
       if (!same(result) || result.revision !== intent.request.revision + 1)
         throw new Error('Unexpected candidate acknowledgement');
       pending = null; apply(result, intent.count);
     } catch (error) {
       if (error.problem?.status >= 400 && error.problem.status < 500) pending = null;
       throw error;
-    } finally { busy = false; sync(); }
+    } finally { busy = false; if(root.isConnected&&current())sync(); }
   }, 'primary');
   const reload = makeButton('Reload saved candidate', async () => {
     if (dirty() || pending) return;
     busy = true; sync();
     try {
       const { result } = await checked(path);
+      if(!root.isConnected||!current())return;
       if (!same(result) || result.revision < saved.revision) throw new Error('Candidate identity changed');
       apply(result);
-    } finally { busy = false; sync(); }
+    } finally { busy = false; if(root.isConnected&&current())sync(); }
   });
   const discard = makeButton('Discard unsaved changes', () => {
     if (pending) return;
@@ -190,6 +195,8 @@ export function candidateEditor(initial, { checked, denied, current }) {
   actions.append(save, reload, discard);
   root.append(heading, element('p', 'Editing this draft does not change the study or evidence.'),
     element('p', 'Source version ' + initial.sourceVersionId, { class: 'u4-evidence-context' }), status, form, actions);
+  resultsLifecycle(root, current, { pending: () => Boolean(pending) || busy, dirty,
+    discard: () => { operations = []; working = structuredClone(saved.editableTopology); redraw(); } });
   redraw();
   return root;
 }

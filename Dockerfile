@@ -12,4 +12,8 @@ COPY researchloop /app/researchloop
 COPY manage.py setup.sh twiggle.sh /app/
 COPY ops /app/ops
 COPY tests/portable /app/tests/portable
+# Keep the notices at the paths referenced by the vendored icon modules.
+COPY docs/shared-icons.md /app/docs/
+COPY third_party/lucide/LICENSE /app/third_party/lucide/
+COPY third_party/lucide/provenance.json /app/third_party/lucide/
 USER 10001:10001

@@ -1,0 +1,6 @@
+{# Server terminal composition. Same state/title/message/next-step roles as terminalPanel; no client transport dependency. #}
+<section class="completion-panel participant-receipt" data-component="terminal" data-terminal="{{ terminal_state }}">
+  {% if terminal_heading == "h1" %}<h1>{{ terminal_title }}</h1>{% else %}<h2>{{ terminal_title }}</h2>{% endif %}
+  <p>{{ terminal_message }}</p>
+  {% if terminal_next_step %}<div class="help-panel">{{ terminal_next_step }}</div>{% endif %}
+</section>

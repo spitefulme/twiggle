@@ -1,0 +1,58 @@
+/* Publication content layout only. Shell, palette, type, surfaces and controls
+   are inherited from researcher-editor.css, also used by Cards/Instructions. */
+body.researcher[data-view=editor][data-step=publish]:is([data-method=card-sort],[data-method=tree-test-v2]){
+ & .publish-grid{display:flex;flex-direction:column;gap:12px;min-width:0}
+ & .publish-panel p{color:var(--editor-muted);margin:0;line-height:1.5;font-size:16px}
+ & .publish-panel h2{margin:0}
+ & .publish-panel h3{font-size:18px;margin:0 0 4px}
+ & .publish-current{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;margin-bottom:4px}
+ & .publish-current>h2{grid-column:1;grid-row:1}
+ & .publish-current>:is(.publish-live,.publish-state){grid-column:1;grid-row:2}
+ & .publish-current>.publish-results{position:absolute;right:30px;top:20px;margin:0}
+ & .publish-current>.publish-sharing-row{grid-column:1/-1;display:flex;gap:16px;align-items:center;margin-top:8px;min-width:0}
+ & .publish-current>.publish-link-helper{grid-column:1/-1;margin-top:4px}
+ & .publish-panel .publish-live{color:var(--editor-success)}
+ & .publish-live>.ds-icon{margin-inline-end:7px}
+ & .publish-link-preview{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+ & .publish-link-box{box-sizing:border-box;flex:1;min-width:0;border:1px solid var(--editor-line);border-radius:10px;background:var(--editor-selection);padding:12px 15px;line-height:22px;height:48px;font-size:18px}
+ & .publish-link-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:none}
+ & .publish-results{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--editor-link);font-size:16px;font-weight:600;text-decoration:none}
+ & .publish-disclosure{padding:0}
+ & .publish-disclosure>summary{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;padding:9px 30px;list-style:none;cursor:pointer}
+ & .publish-disclosure>summary::-webkit-details-marker{display:none}
+ & .publish-disclosure summary strong{display:block;font-size:18px;line-height:1.5;font-weight:400}
+ & .publish-phone-copy{display:none}
+ & .publish-disclosure-subtitle{display:block;color:var(--editor-muted);font-size:16px;line-height:1.5}
+ & .publish-disclosure-chevron{color:var(--editor-link);font-size:26px;flex:none}
+ & .publish-disclosure[open]>summary .publish-disclosure-chevron{transform:rotate(90deg)}
+ & .publish-disclosure-body{padding:0 30px 20px}
+ & .publish-history-row{border-top:1px solid var(--editor-line);padding:16px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;align-items:center}
+ & .publish-history-details{min-width:0}
+ & .publish-history-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+ & .publish-history-details p{margin-bottom:6px}
+ & .publish-history-note{border-top:1px solid var(--editor-line);padding-top:16px}
+ & .publish-lifecycle-row{border-top:1px solid var(--editor-line);padding:16px 0}
+ & .publish-lifecycle-row p{margin-bottom:12px}
+ & .publish-readiness{padding:16px 0;color:var(--editor-muted)}
+ & .publish-readiness h2{margin:0}
+ & .publish-checks{margin:8px 0;padding-left:20px;font-size:16px}
+ & .publish-feedback{margin:0;font-size:16px;line-height:1.5}
+ & .publish-feedback:empty{display:none}
+ & .publish-copy-dialog input{display:block;width:min(68vw,480px);margin-bottom:16px}
+}
+@media(max-width:767px){body.researcher[data-view=editor][data-step=publish]:is([data-method=card-sort],[data-method=tree-test-v2]){
+ & .publish-current{display:flex;flex-direction:column;gap:0}
+ & .publish-current>h2{margin-bottom:8px}
+ & .publish-current>:is(.publish-live,.publish-state){margin-bottom:14px}
+ & .publish-current>.publish-sharing-row{display:block;width:100%;margin:0}
+ & .publish-link-box{width:100%;margin-bottom:12px;font-size:16px;padding-inline:11px}
+ & .publish-current .publish-link-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
+ & .publish-current>.publish-link-helper{margin-top:12px}
+ & .publish-current>.publish-results{position:static;align-self:flex-start;margin:12px 0 0;min-height:44px}
+ & .publish-disclosure>summary{padding:9px 16px}
+ & .publish-wide-copy{display:none}
+ & .publish-phone-copy{display:inline}
+ & .publish-disclosure-body{padding:0 16px 16px}
+ & .publish-history-row{grid-template-columns:minmax(0,1fr)}
+ & .publish-history-row .publish-link-actions{display:flex;flex-wrap:wrap}
+}}

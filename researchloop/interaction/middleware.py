@@ -26,4 +26,6 @@ class SecurityHeaders:
         response["Content-Security-Policy"] = (
             "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'"
         )
+        if request.path == "/study-preview/":
+            response["Content-Security-Policy"] = response["Content-Security-Policy"].replace("frame-ancestors 'none'", "frame-ancestors 'self'")
         return response

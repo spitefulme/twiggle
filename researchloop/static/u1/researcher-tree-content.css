@@ -1,0 +1,55 @@
+/* Tree-specific control geometry only. researcher-editor.css owns the shared theme. */
+body.researcher[data-view=editor][data-method=tree-test-v2][data-step=content]{
+ & .u3-author-content>section{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:24px;min-width:0}
+ & .u3-author-content h2{display:block;margin:0;min-width:0}
+ & .u3-secondary-panel{margin-top:16px;border-bottom:1px solid var(--editor-line);min-width:0;padding:0 4px}
+ & .u3-secondary-panel>summary,& .u3-tree-help>summary{font-size:16px;color:var(--editor-muted);padding:10px 0}
+ & .u3-secondary-panel>section{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:20px 0;min-width:0}
+ & .u3-tree-help{grid-column:1/-1}
+ & .u3-author-content .u3-count{display:block;width:max-content;max-width:100%;border:0;padding:0;margin-top:8px;font:400 16px/1.5 TwiggleSetupSans,Inter,Arial,sans-serif;color:var(--editor-muted);background:none;white-space:normal}
+ & .u3-tree-guidance,& .u3-tree-empty{grid-column:1/-1;font-size:16px;color:var(--editor-muted);margin:0}
+ & .u3-tree-guidance{padding-left:22px}
+ & .u3-tree-guidance li+li{margin-top:6px}
+ & .u3-tools{align-self:start}
+ & .u3-tools summary{padding:8px 12px;color:var(--editor-ink);background:var(--editor-selection);border:1px solid var(--editor-line);border-radius:10px}
+ & [aria-label=Placements]>.u3-tools>summary{background:var(--editor-action)}
+ & .u3-tools[open]{display:block;grid-column:1/-1}
+ & .u3-tools[open]>:not(summary){margin-top:12px}
+ & .u3-tools input,& .u3-tools select{width:100%}
+ & input,& select{min-width:0;max-width:100%}
+ & label{font-weight:400;min-width:0}
+ & .u3-author-content .object-row{grid-column:1/-1;display:block;margin:0;padding:16px;border:1px solid var(--editor-line);border-radius:10px;background:var(--editor-canvas)}
+ & .object-row>label{display:block;font-size:16px;color:var(--editor-muted)}
+ & .object-row input{width:100%;font-size:18px;margin-top:8px}
+ & .u3-resource-meta,& .u3-placement-meta,& .u3-results-muted{font-size:16px;line-height:1.5;color:var(--editor-muted);margin:6px 0;overflow-wrap:anywhere}
+ & .object-row button{font-size:16px;margin-top:8px;padding:8px}
+ & .u3-author-content .placement-tree{border:0;border-radius:0;padding:0;min-width:0}
+ & .u3-author-content .placement-tree .placement-tree{margin-left:8px;padding-left:8px;border-left:1px solid var(--editor-line)}
+ & .u3-placement-line{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 44px;gap:4px;padding:8px 0;align-items:start;position:relative}
+ & .tree-placement-drag,& .u3-placement-disclosure,& .u3-disclosure-spacer{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;touch-action:none}
+ & .u3-placement-disclosure{touch-action:manipulation}
+ & .u3-placement-name{min-width:0}
+ & .u3-placement-label{display:block;min-height:44px;width:100%;padding:8px 0;text-align:left;color:var(--editor-ink);overflow-wrap:anywhere;white-space:normal}
+ & .u3-placement-actions{padding:0;position:static;min-width:0}
+ & .u3-placement-actions>summary{list-style:none;width:44px;height:44px;padding:8px;text-align:center;border:1px solid var(--editor-line);border-radius:8px;color:var(--editor-ink)}
+ & .u3-placement-actions>summary::-webkit-details-marker{display:none}
+ & .u3-placement-actions[open]>.u3-placement-controls{position:absolute;right:0;top:60px;width:min(440px,100%);margin:0;padding:20px;border:1px solid var(--editor-line);border-radius:12px;background:var(--editor-surface);z-index:4}
+ & .u3-placement-controls section{display:block}
+ & .u3-placement-controls button{white-space:normal}
+ & .u3-author-content .read-panel{padding:16px;border:1px solid var(--editor-line);border-radius:10px;background:var(--editor-canvas);min-width:0;overflow-wrap:anywhere}
+ & .read-panel .eyebrow{font-size:16px;letter-spacing:0;text-transform:none}
+ & .read-panel strong{font-weight:500}
+ & .read-panel p{margin:0 0 8px}
+}
+@media(max-width:767px){body.researcher[data-view=editor][data-method=tree-test-v2][data-step=content]{
+ & .u3-author-content>section{padding:16px;gap:12px;grid-template-columns:minmax(0,1fr)}
+ & .u3-author-content>section>.u3-tools{grid-column:1/-1;justify-self:start;max-width:100%}
+ & .u3-tools[open]{justify-self:stretch}
+ & .u3-secondary-panel>section{grid-template-columns:minmax(0,1fr)}
+ & .u3-placement-line{grid-template-columns:44px 44px minmax(0,1fr) 44px;gap:0}
+ & .u3-author-content .placement-tree .placement-tree{margin-left:2px;padding-left:2px}
+ & #task-footer{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+ & #task-footer button{white-space:normal}
+ & dialog.u3-placement-sheet{font-size:18px}
+ & .u3-placement-sheet h2{font-size:26px}
+}}

@@ -1,0 +1,69 @@
+/* Studies is a workspace surface, not an individual editor. Reuse the owning
+   researcher semantic tokens/fonts; no dashboard palette or method overrides. */
+body.researcher:not([data-view=studies-view]) #workspace-governance{display:none}
+body.researcher[data-view=studies-view]{
+ background:var(--twiggle-canvas);color:var(--twiggle-ink);font:400 18px/1.5 var(--twiggle-font-body);
+ & .brand-header{height:64px;padding:8px 32px;gap:16px;border-color:var(--twiggle-line);background:var(--twiggle-surface)}
+ & .brand-header>nav,& .brand-mark,& #header-preview{display:none}
+ & .brand{font:500 22px/1.2 var(--twiggle-font-heading);color:var(--twiggle-ink)}
+ /* Keep live announcements available without leaking editor save state. */
+ & #status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+ & #workspace-governance{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-height:48px;width:188px;flex:none;padding:8px 16px;white-space:nowrap;border:1px solid var(--twiggle-line);border-radius:var(--twiggle-radius-control);font:600 17px/21px var(--twiggle-font-heading);text-decoration:none;color:var(--twiggle-ink);background:var(--twiggle-surface)}
+ & .studies-view{max-width:1120px;margin:0 auto;padding:48px 24px 64px}
+ & .title-row{margin:0 0 20px;gap:24px;align-items:center}
+ & .title-row>div{min-width:0}
+ & h1{font:400 32px/39px var(--twiggle-font-heading);letter-spacing:0;margin:0 0 6px}
+ & .title-row p{font:400 16px/20px var(--twiggle-font-body);color:var(--twiggle-muted);margin:0}
+ & button{font:400 18px/1.4 var(--twiggle-font-heading);min-height:48px}
+ & #new-study{flex:none;width:156px;background:var(--twiggle-action);color:var(--twiggle-ink);padding:10px 16px;font:600 17px/21px var(--twiggle-font-heading);white-space:nowrap}
+ & .studies-search{width:calc((100% - 24px)/2);margin:0;font:600 16px/22px var(--twiggle-font-body)}
+ & #study-search{margin-top:8px;height:52px;font:400 18px/28px var(--twiggle-font-body);background:var(--twiggle-surface);color:var(--twiggle-ink);border-radius:8px}
+ & #study-search::placeholder{color:var(--twiggle-ink);opacity:1}
+ & .study-list{margin-top:20px;gap:24px;align-items:start;grid-template-columns:minmax(0,1fr);max-width:880px}
+ & .study-card{position:relative;display:flex;gap:12px;padding:19px;min-width:0;border-color:var(--twiggle-line);border-radius:16px;background:var(--twiggle-surface);color:var(--twiggle-ink)}
+ /* The open overflow card is raised so its menu overlays later cards. */
+ & .study-card[data-menu-open=true]{z-index:3}
+ & .study-badges{display:flex;flex-wrap:wrap;gap:8px}
+ & .pill{padding:4px 12px;font:400 16px/20px var(--twiggle-font-body);background:var(--twiggle-canvas);color:var(--twiggle-muted)}
+ & .study-method{background:var(--twiggle-selection);color:var(--twiggle-ink)}
+ & .study-status[data-tone=recruiting]{background:var(--twiggle-status-success-surface);color:var(--twiggle-status-success-ink)}
+ & .study-status[data-tone=revoked]{background:var(--twiggle-status-danger-surface);color:var(--twiggle-status-danger-ink)}
+ & .study-status[data-tone=paused]{background:var(--twiggle-status-warning-surface);color:var(--twiggle-status-warning-ink)}
+ & .study-status:is([data-tone=draft],[data-tone=closed]){padding:3px 11px;border:1px solid var(--twiggle-line);background:var(--twiggle-surface);color:var(--twiggle-muted)}
+ & .study-title{font:500 22px/26.4px var(--twiggle-font-heading);color:var(--twiggle-link);margin:0;overflow-wrap:anywhere;letter-spacing:0}
+ & .study-title a{color:inherit;text-decoration:none}
+ & .study-title a:hover{text-decoration:underline}
+ & .study-publication{font:400 16px/20px var(--twiggle-font-body);color:var(--twiggle-muted);margin:0;overflow-wrap:anywhere}
+ /* Divider + navigation-only quick actions: one lime primary, outlined secondaries. */
+ & .study-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;align-self:stretch;padding-top:12px;border-top:1px solid var(--twiggle-line)}
+ & .study-action{display:inline-flex;align-items:center;justify-content:center;min-height:48px;max-width:100%;padding:10px 19px;border:1px solid transparent;border-radius:var(--twiggle-radius-control);font:600 18px/1.2 var(--twiggle-font-heading);color:var(--twiggle-ink);text-align:center;text-decoration:none;overflow-wrap:anywhere}
+ & .study-action[data-kind=primary]{background:var(--twiggle-action)}
+ & .study-action[data-kind=primary]:hover{border-color:var(--twiggle-ink)}
+ & .study-action[data-kind=secondary]{border:1px solid var(--twiggle-muted);background:var(--twiggle-surface)}
+ & .study-action[data-kind=secondary]:hover{background:var(--twiggle-canvas)}
+ & .studies-state{grid-column:1/-1;background:var(--twiggle-surface);border:1px solid var(--twiggle-line);border-radius:var(--twiggle-radius-panel);padding:24px}
+ & .studies-state h2{font:400 26px/1.3 var(--twiggle-font-heading)}
+ & :is(a,button,input):focus-visible{outline:3px solid var(--twiggle-link);outline-offset:3px}
+}
+@media(max-width:767px){body.researcher[data-view=studies-view]{
+ & .brand-header{padding-inline:16px;gap:8px}
+ & #workspace-governance{padding-inline:12px}
+ & .studies-view{padding:28px 16px 48px;margin:0 auto}
+ & .title-row{display:flex;flex-direction:column;align-items:stretch;gap:16px;margin-bottom:20px}
+ & .studies-search{width:100%}
+ & .study-list{grid-template-columns:minmax(0,1fr);gap:16px}
+ & #new-study{width:100%}
+ /* More than two actions: primary + 44px vertical-dots disclosure; menu rows keep full labels. */
+ & .study-action[data-kind=primary]{flex:0 1 auto;min-width:0;padding-inline:16px}
+ & .study-more-trigger{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--twiggle-target);height:var(--twiggle-target);min-height:var(--twiggle-target);margin-left:auto;padding:0;border:1px solid var(--twiggle-muted);border-radius:var(--twiggle-radius-control);background:var(--twiggle-surface);color:var(--twiggle-ink)}
+ & .study-more-trigger[aria-expanded=true]{background:var(--twiggle-selection)}
+ & .study-more-menu{position:absolute;z-index:4;top:calc(100% + 8px);right:19px;display:flex;flex-direction:column;width:200px;max-width:calc(100% - 38px);padding:8px 0;border:1px solid var(--twiggle-line);border-radius:var(--twiggle-radius-panel);background:var(--twiggle-surface);box-shadow:0 8px 24px color-mix(in srgb,var(--twiggle-ink) 18%,transparent)}
+ & .study-more-menu a{display:flex;align-items:center;justify-content:flex-start;min-height:var(--twiggle-target);padding:8px 16px;border:0;border-radius:0;font:600 18px/1.2 var(--twiggle-font-heading);color:var(--twiggle-ink);text-align:left;text-decoration:none;overflow-wrap:anywhere}
+ & .study-more-menu a:hover{background:var(--twiggle-canvas)}
+ & .study-more-menu a:focus-visible{outline-offset:-3px}
+}}
+@media(max-width:359px){body.researcher[data-view=studies-view]{
+ /* Approved 320 stress board: 16px card side padding (cv2.space.l). */
+ & .study-card{padding:15px}
+ & .study-more-menu{right:15px;max-width:calc(100% - 30px)}
+}}

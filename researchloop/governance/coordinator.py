@@ -80,7 +80,10 @@ def project(ledger, journal, *, quarantined=False):
         if quarantined and case.status != "accepted":
             case.status = "accepted"
             case.save(update_fields=["status"])
-    if ledger.u5_head != journal.head:
+    if ledger.u5_head != journal.head and not authority.operational():
+        # Legacy workspace epochs remain byte/behavior compatible. Operational
+        # admissions instead use the signed source scope at every owner boundary;
+        # they do not invalidate unrelated immutable historical jobs.
         ledger.revision += 1
         ledger.analysis_generation += 1
     ledger.u5_head = journal.head
@@ -145,6 +148,9 @@ def _accepted(ledger, kind, subject, study_id, sessions, actor, journal):
             versions=version_bindings,
             actor=str(actor),
         )
+        if authority.operational():
+            from researchloop.governance.operational import _GRANT
+            fact['run'] = _GRANT.get().digest
         journal = authority.publish(
             ledger.workspace_id,
             journal.epoch,
@@ -153,12 +159,18 @@ def _accepted(ledger, kind, subject, study_id, sessions, actor, journal):
             restore_state=journal.restore_state,
             completion=journal.completion,
         )
-    if ledger.u5_head != journal.head:
+    if ledger.u5_head != journal.head or authority.operational():
         project(ledger, journal)
     return ErasureCase.objects.get(pk=fact["id"], workspace_id=ledger.workspace_id)
 
 
 def admit_study(user, workspace_id, study_id, *, revision):
+    # Reject untrusted operational admission BEFORE ledger initialization.
+    if not authority.admission_available():
+        raise authority.Unavailable()
+    if authority.operational():
+        from researchloop.governance.operational import assert_admission
+        assert_admission(user, workspace_id, study_id, revision)
     if type(revision) is not int or revision < 1:
         raise Problem("INVALID_REQUEST", 422)
     with delivery_gate(workspace_id, True), transaction.atomic():
@@ -181,6 +193,9 @@ def admit_study(user, workspace_id, study_id, *, revision):
                 "NOT_FOUND" if study is None else "STALE_REVISION",
                 404 if study is None else 409,
             )
+        if authority.operational():
+            from researchloop.governance.operational import assert_preimage
+            assert_preimage(study,journal)
         sessions = ParticipantSession.objects.filter(version__study=study).values_list(
             "pk", "version_id"
         )
@@ -199,6 +214,8 @@ def expiry_cutoff(clock):
 
 def admit_expiry(workspace_id, session_id, *, revision, now=None):
     """Internal retention worker entry point, never a public API."""
+    if authority.operational() or not authority.admission_available():
+        raise authority.Unavailable()
     now = now or timezone.now()
     with delivery_gate(workspace_id, True), transaction.atomic():
         ledger = ledger_for_update(workspace_id)

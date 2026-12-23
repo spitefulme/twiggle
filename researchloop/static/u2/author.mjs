@@ -1,6 +1,8 @@
+import {icon,setIcon,iconLabel} from '../shared/icons.mjs';
 import {element} from '../u1/api.mjs';
 import {graphemes} from './unicode.mjs';
 import {PickupController} from './pickup.mjs';
+import {AuthorPointerReorder} from './author-reorder.mjs';
 import {destinations} from './destinations.mjs';
 
 export function groupDepth(group,groups){
@@ -56,16 +58,16 @@ export function authorGroups(panel,content,{changed,render,button,field}){
   row.dataset.groupId=group.groupId;
   row.style.marginInlineStart='0';
   const children=groups.filter(g=>g.parentGroupId===group.groupId).sort((a,b)=>a.order-b.order);
-  const subtree=element('div','',{class:'u2-author-subtree'}),disclosure=button(children.length?'▾':'·','group-disclosure',async()=>{subtree.hidden=!subtree.hidden;disclosure.textContent=subtree.hidden?'▸':'▾';disclosure.setAttribute('aria-expanded',String(!subtree.hidden));},'text-button');
-  if(!children.length)disclosure.disabled=true;
-  disclosure.setAttribute('aria-label','Expand '+group.label);disclosure.setAttribute('aria-expanded','true');
+  const unit=element('div','',{class:'author-group-unit'});parent.append(unit);const subtree=element('div','',{class:'u2-author-subtree'}),disclosure=button('','group-disclosure',async()=>{subtree.hidden=!subtree.hidden;setIcon(disclosure,subtree.hidden?'chevron-right':'chevron-down');disclosure.setAttribute('aria-label',(subtree.hidden?'Expand ':'Collapse ')+group.label);disclosure.setAttribute('aria-expanded',String(!subtree.hidden));},'text-button');
+  if(!children.length)disclosure.disabled=true;else setIcon(disclosure,'chevron-down');
+  disclosure.setAttribute('aria-label','Collapse '+group.label);disclosure.setAttribute('aria-expanded','true');
   const input=field('',group.label,value=>{group.label=value;counter.textContent=graphemes(value).length+'/120';},{name:'Group name '+group.label});
   input.querySelector('input').dataset.rowId=group.groupId;input.querySelector('input').dataset.rowType='groupId';
   const counter=element('span',graphemes(group.label).length+'/120',{class:'muted group-counter'});
-  const menu=element('details','',{class:'row-menu'});menu.append(element('summary','···',{'aria-label':'Actions for '+group.label,'data-testid':'row-actions'}));
+  const menu=element('details','',{class:'row-menu'});menu.append(setIcon(element('summary','',{'aria-label':'Actions for '+group.label,'data-testid':'row-actions'}),'ellipsis-vertical'));
   const actions=element('div','',{class:'u2-group-inline-actions'});actions.append(button('Move to…','group-move',async()=>move(group),'row-action'),button('Remove…','row-remove',async()=>remove(group),'row-action danger'));
-  row.append(disclosure,input,counter,element('span','Fixed · level '+depth+' of 5',{class:'muted'}),menu,actions);parent.append(row);
-  for(const child of children)append(child,subtree);parent.append(subtree);
+  row.append(disclosure,input,counter,element('span','Fixed · level '+depth+' of 5',{class:'muted'}),menu,actions);unit.append(row);
+  for(const child of children)append(child,subtree);unit.append(subtree);
  }
  for(const group of groups.filter(g=>!g.parentGroupId).sort((a,b)=>a.order-b.order))append(group,panel);
 }
@@ -88,7 +90,39 @@ export function modeControl(content,{changed,button}){
  return area;
 }
 
-export function authorInteractions(root,content,{changed,render,button}){
+// Validate a detached proposal before mutating either typed inventory.
+export function applyAuthorMove(content,source,target){
+ if(source.kind!==target.accepts||!['card','group'].includes(source.kind))throw new Error('Choose a matching destination');
+ const isCard=source.kind==='card',key=isCard?'cardId':'groupId',rows=isCard?content.cards:content.fixedGroups;
+ const node=rows.find(r=>r[key]===source.id);if(!node)throw new Error('Source no longer exists');
+ const parent=isCard?null:target.parent??null,oldParent=isCard?null:node.parentGroupId??null;
+ if(isCard&&target.parent!=null)throw new Error('Cards stay in the card inventory');
+ if(!isCard){
+  if(parent!==null&&!rows.some(g=>g.groupId===parent))throw new Error('Parent group is missing');
+  const trial=rows.map(g=>({...g,parentGroupId:g===node?parent:g.parentGroupId}));
+  for(const g of trial)if(groupDepth(g,trial)>5)throw new Error('Maximum five levels, including descendants');
+ }
+ const original=rows.filter(r=>isCard||(r.parentGroupId??null)===oldParent).sort((a,b)=>a.order-b.order),oldIndex=original.indexOf(node);
+ const siblings=rows.filter(r=>r!==node&&(isCard||(r.parentGroupId??null)===parent)).sort((a,b)=>a.order-b.order);
+ let index=target.index??siblings.length+(parent===oldParent?1:0);
+ if(!Number.isInteger(index)||index<0||index>siblings.length+(parent===oldParent?1:0))throw new Error('Invalid position');
+ if(parent===oldParent&&index>oldIndex)index--;
+ const inverse={accepts:source.kind,parent:oldParent,index:oldIndex+(parent===oldParent&&index<oldIndex?1:0)};
+ if(!isCard)node.parentGroupId=parent;
+ siblings.splice(index,0,node);siblings.forEach((r,i)=>r.order=i);
+ if(isCard)content.cards.splice(0,rows.length,...siblings);
+ else rows.filter(g=>(g.parentGroupId??null)===oldParent&&g!==node).sort((a,b)=>a.order-b.order).forEach((g,i)=>{if(parent!==oldParent)g.order=i;});
+ return inverse;
+}
+
+export const authorTopology=content=>JSON.stringify([content.mode,content.cards.map(c=>[c.cardId,[...content.cards].sort((a,b)=>a.order-b.order).indexOf(c)]),content.fixedGroups.map(g=>[g.groupId,g.parentGroupId??null,content.fixedGroups.filter(s=>(s.parentGroupId??null)===(g.parentGroupId??null)).sort((a,b)=>a.order-b.order).indexOf(g),g.owner])]);
+export function discardStaleAuthorMoves(content,history){if(history.length&&history.at(-1).after!==authorTopology(content))history.length=0;}
+export function undoAuthorMove(content,history){
+ discardStaleAuthorMoves(content,history);const prior=history.pop();if(!prior)return null;
+ applyAuthorMove(content,prior.source,prior.target);return prior.source;
+}
+export function authorInteractions(root,content,{changed,render,button,history=[]}){
+ discardStaleAuthorMoves(content,history);
  const cards=root.querySelector('[data-testid=card-inventory]'),groups=root.querySelector('[data-testid=fixed-groups]');
  function eligible(source,target){
   if(source.kind!==target.accepts)return 'Choose a '+source.kind+' destination';
@@ -103,26 +137,21 @@ export function authorInteractions(root,content,{changed,render,button}){
   for(const parent of new Set(content.fixedGroups.map(g=>g.parentGroupId??null)))
    content.fixedGroups.filter(g=>(g.parentGroupId??null)===parent).sort((a,b)=>a.order-b.order).forEach((g,i)=>g.order=i);
  }
- const controller=new PickupController(root,{eligible,
-  commit:async(source,target)=>{
-   if(source.kind==='card'){
-    const old=content.cards.findIndex(c=>c.cardId===source.id),[card]=content.cards.splice(old,1);
-    const index=target.index>old?target.index-1:target.index;content.cards.splice(index,0,card);
-    content.cards.forEach((row,index)=>row.order=index);
-   }else{
-    const group=content.fixedGroups.find(g=>g.groupId===source.id),old=group.parentGroupId??null;
-    const siblings=content.fixedGroups.filter(g=>g!==group&&(g.parentGroupId??null)===target.parent).sort((a,b)=>a.order-b.order);
-    let index=target.index??siblings.length;if(old===target.parent&&target.index!==undefined&&group.order<index)index--;
-    group.parentGroupId=target.parent;siblings.splice(index,0,group);siblings.forEach((g,i)=>g.order=i);reindexGroups();
-   }
-   changed();render();document.querySelector('[data-author-element="'+source.id+'"]')?.focus();
-  },create:()=>{throw new Error('Use Add group to author a fixed group');},
- });
+ function commit(source,target){
+  const inverse=applyAuthorMove(content,source,target);history.push({source:{...source},target:inverse,after:authorTopology(content)});if(history.length>30)history.shift();
+  changed();render();document.querySelector('[data-author-element="'+source.id+'"]')?.focus();
+ }
+ const pointer=new AuthorPointerReorder(root,{commit,canStart:()=>!controller.source});
+ const controller=new PickupController(root,{eligible,commit,create:()=>{throw new Error('Use Add group to author a fixed group');}});
+ root.classList.add('author-interactions');
+ if(history.length){const undo=button('Undo move','author-undo',async()=>{const source=undoAuthorMove(content,history);if(source)changed();render();if(source)document.querySelector('[data-author-element="'+source.id+'"]')?.focus();},'text-button');cards.querySelector('.panel-title').append(undo);}
  function target(node,proposal){controller.target(node,proposal);}
  for(const [index,row]of [...cards.querySelectorAll('.object-row')].entries()){
-  const card=content.cards[index],handle=button('⠿','author-card-handle',async()=>{},'u2-drag-handle');handle.dataset.authorElement=card.cardId;row.dataset.sortRow='';
+  const card=content.cards[index],handle=setIcon(button('','author-card-handle',async()=>{},'u2-drag-handle'),'grip-vertical');handle.dataset.authorElement=card.cardId;row.dataset.sortRow='';
   row.querySelector('.row-index')?.replaceWith(handle);
-  const source={kind:'card',id:card.cardId,get label(){return card.label;}};controller.handle(handle,source);
+  const source={kind:'card',id:card.cardId,get label(){return card.label;}};controller.handle(handle,source);pointer.handle(handle,source,{unit:row,list:cards});
+  const menu=row.querySelector('.row-menu'),actions=element('div','',{class:'u2-group-inline-actions'});
+  actions.append(button('Move…','author-card-move',async()=>{menu.open=false;controller.pick({...source,handle});},'row-action'),menu.querySelector('[data-testid=row-remove]'));menu.append(actions);
   const line=button('Move card here · position'+(index+1),'author-card-target',async()=>{},'u2-reorder-target');
   if(index>=3)line.classList.add('overflow-row');if(index>=8)line.classList.add('overflow-wide');
   row.before(line);target(line,{kind:'move',parent:null,index,accepts:'card',label:'Move card here · position'+(index+1)});
@@ -131,9 +160,9 @@ export function authorInteractions(root,content,{changed,render,button}){
  target(last,{kind:'move',parent:null,index:content.cards.length,accepts:'card',label:'Move card last'});
  if(content.mode==='open')return;
  for(const row of groups.querySelectorAll('[data-testid=group-row]')){
-  const group=content.fixedGroups.find(g=>g.groupId===row.dataset.groupId),handle=button('⠿','author-group-handle',async()=>{},'u2-drag-handle');
+  const group=content.fixedGroups.find(g=>g.groupId===row.dataset.groupId),handle=setIcon(button('','author-group-handle',async()=>{},'u2-drag-handle'),'grip-vertical');
   handle.dataset.authorElement=group.groupId;row.dataset.sortRow='';row.prepend(handle);
-  controller.handle(handle,{kind:'group',id:group.groupId,get label(){return group.label;}});
+  const source={kind:'group',id:group.groupId,get label(){return group.label;}};controller.handle(handle,source);pointer.handle(handle,source,{unit:row.closest('.author-group-unit'),list:row.closest('.author-group-unit').parentElement,parent:group.parentGroupId??null});
   const destination=button('Move into '+group.label,'author-group-target',async()=>{},'u2-author-destination');row.append(destination);
   target(destination,{kind:'move',parent:group.groupId,accepts:'group',label:'Move into '+group.label});
   const line=button('Move group before '+group.label,'author-group-reorder',async()=>{},'u2-reorder-target');row.before(line);

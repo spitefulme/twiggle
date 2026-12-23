@@ -1,0 +1,229 @@
+/* Results consumes the shared editor shell; only the analytical workspace breaks out. */
+body.researcher.u2-results-view .u2-results .u2-result-filters{position:static;inset:auto;width:100%;max-height:none;overflow:visible;display:block;padding:0;margin:0}
+body.researcher.u2-results-view .u2-results .u2-result-main{margin:0}
+.u2-results{position:relative;width:100%;min-width:0;color:var(--editor-ink);font-size:18px}
+.u2-results .u2-results-workspace{display:flex;flex-direction:column;gap:0;min-width:0}
+.u2-results .u2-result-controls,.u2-results .u2-cohort-summary{display:flex;flex-wrap:wrap;gap:12px;min-width:0}
+.u2-results .u2-cohort-summary>div{display:flex;gap:5px;padding:8px}
+.u2-results .u2-cohort-summary strong{display:inline;font-size:18px}
+.u2-results .u2-result-main{width:100%;min-width:0;padding:0;border:0;background:transparent;box-shadow:none}
+.u2-results.tree-presentation .u2-result-inspector,.u2-results.matrix-presentation .u2-result-inspector{display:none}
+/* Keep protected exports/drafts accessible in ordinary flow, never a competing inspector. */
+.u2-results .u4-card-right{width:100%;min-width:0}
+.u2-results .u4-card-right .u2-result-inspector{display:none}
+.u2-results .u2-result-tabs{margin:0 0 4px;display:flex;flex-wrap:nowrap;gap:0;width:max-content;max-width:100%;border:0}
+.u2-results .tree-meta{font-size:16px;margin:0 0 4px}
+.u2-results button,.u2-results select,.u2-results summary{min-height:44px;min-width:44px}
+.u2-results .results-view-settings,.u2-results .results-evidence-settings{font-size:16px;min-width:0}
+.u2-results .results-view-settings>summary,.u2-results .results-evidence-settings>summary{cursor:pointer;min-height:44px;color:var(--editor-link);overflow-wrap:anywhere}
+.u2-results .results-view-settings[open]>:not(summary){margin-block:12px}
+.u2-results .results-view-settings label{display:block;font-size:16px;max-width:100%}
+.u2-results select{max-width:100%}
+/* Fallback plot breakout outside the card-sort editor shell. */
+.u2-results :is(.twiggle-tree,.twiggle-matrix){box-sizing:border-box;width:calc(100vw - 48px);max-width:none;margin-inline:calc((100% - (100vw - 48px))/2)}
+.twiggle-tree{min-width:0}
+body.researcher[data-view=editor][data-step=results][data-method=card-sort] .u2-results p{font-size:16px;line-height:1.5}
+.tree-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px;align-items:center;min-height:44px;}
+.tree-search{font-size:16px;margin:0;flex:1;max-width:420px;min-width:0;}
+.tree-search input{min-height:44px;width:100%;padding:8px 12px;box-sizing:border-box;font-size:18px;margin:0;height:44px;}
+.tree-visible-status{margin:0 0 0 auto;color:var(--editor-muted)}
+.tree-layout-note{color:var(--editor-muted);margin:8px 0 12px}
+.tree-scroll{position:relative;width:100%;height:calc(100dvh - 340px);min-height:320px;max-height:648px;overflow:auto;border:1px solid var(--editor-line);border-radius:10px;background:var(--editor-surface);box-sizing:border-box;overscroll-behavior-x:contain}
+.tree-canvas{position:relative;min-width:100%}
+.tree-axis{height:32px;border-bottom:1px solid var(--editor-line);font:16px/1.5 var(--researcher-sans);padding:4px 16px;box-sizing:border-box}
+.tree-rows{position:relative;z-index:1}
+.tree-row{box-sizing:border-box;min-height:88px;padding:16px;border-bottom:1px solid var(--editor-line);display:flex;flex-direction:column;justify-content:center;background:var(--editor-surface)}
+.tree-card-label{font:400 18px/1.5 var(--twiggle-font-card-label)!important;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--editor-ink)}
+.tree-branch-count{grid-column:1/-1;font:400 16px/1.25 var(--twiggle-font-card-label);color:var(--editor-muted);}
+.tree-row[data-search-match]{background:var(--editor-selection)}
+.tree-lines{position:absolute;top:0;left:0;overflow:visible;pointer-events:none}
+.tree-lines path{fill:none;stroke:var(--editor-muted);stroke-width:1.5;}
+.tree-zero-terminator{fill:var(--editor-accent)}
+body.researcher[data-view=editor] .u2-results .tree-join-button,.twiggle-tree .tree-join-button{position:absolute;z-index:2;display:grid;place-items:center;border:1px solid var(--editor-link);border-radius:50%;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;background:var(--editor-surface);color:var(--editor-link);box-shadow:none}
+.tree-join-button svg{display:block;width:20px;height:20px;margin:0}
+.tree-join-button:hover{background:var(--editor-selection)!important}
+.twiggle-tree button:focus-visible,.tree-scroll:focus-visible{outline:3px solid var(--editor-link);outline-offset:3px}
+.tree-branch-evidence,.tree-independent-note{padding:12px 16px;background:var(--editor-selection);color:var(--editor-muted)}
+.tree-nonvisual{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:600px){
+ .u2-results :is(.twiggle-tree,.twiggle-matrix){width:calc(100vw - 32px);margin-inline:calc((100% - (100vw - 32px))/2)}
+ .tree-search{flex-basis:100%;max-width:none;min-width:0}
+ .tree-visible-status{width:100%;margin:0}
+ .tree-row{padding:12px 8px;min-height:88px}
+}
+/* Connected node surfaces use existing shared colours and font roles. */
+.tree-spatial-node{position:absolute;z-index:1;box-sizing:border-box;min-height:64px;border:1px solid var(--editor-line);border-radius:8px;background:var(--editor-surface);color:var(--editor-ink)}
+.tree-group-node{background:var(--editor-selection)}
+.twiggle-tree .tree-node-toggle,body.researcher[data-view=editor] .u2-results .tree-node-toggle{display:grid;grid-template-columns:24px 1fr;gap:0 4px;width:100%;min-height:64px;padding:8px 12px;border:0;border-radius:8px;background:transparent;color:var(--editor-ink);text-align:left;white-space:normal;box-shadow:none}
+.tree-node-name{font:700 18px/1.4 var(--twiggle-font-card-label);overflow-wrap:anywhere}
+.tree-disclosure{grid-row:1;align-self:center;font-size:18px}
+
+.tree-card-node{padding:12px 16px}
+.tree-spatial-node[data-search-match]{outline:3px solid var(--editor-link);outline-offset:1px}
+
+.tree-lines [data-zero-agreement=true]{stroke-dasharray:5 5}
+.tree-pan-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+.u2-results .u2-result-tabs button{border-radius:0;margin:0;font-size:18px;white-space:normal;line-height:24px;padding-block:8px;min-height:44px;}
+@media(max-width:600px){.tree-scroll{height:calc(100dvh - 330px);min-height:320px;max-height:560px}.u2-results .u2-result-tabs{width:100%}.u2-results .u2-result-tabs button{font-size:16px;line-height:18px;padding:4px 8px;min-height:44px;flex:1}.u2-results .u2-result-tabs button:first-child{flex:0 0 60px}.u2-results .u2-result-tabs button:nth-child(2){flex:0 0 70px}.tree-tools button{font-size:16px}.tree-spatial-node{min-height:64px}}
+
+/* Compact Results only: retain the shared header, step 4 and heading owner. */
+body.researcher[data-step=results][data-method=card-sort] #editor-subtitle{display:none}
+body.researcher[data-step=results][data-method=card-sort] #editor-title{padding-right:160px}
+.results-heading-actions{position:absolute;right:0;top:-50px;display:flex;gap:4px;align-items:center}
+.u2-results .results-heading-actions button{font-size:18px;padding:8px;min-height:44px}
+
+
+.u2-results .results-view-settings{box-sizing:border-box;width:min(480px,calc(100vw - 32px));max-height:80dvh;overflow:auto;padding:20px;border:1px solid var(--editor-line);border-radius:12px;color:var(--editor-ink);background:var(--editor-surface)}
+.u2-results .results-view-settings::backdrop{background:rgb(0 0 0 / .3)}
+.u2-results .results-view-settings h2{margin-top:0}
+.u2-results .results-view-settings>label,.u2-results .results-view-settings>.u2-result-controls{margin-top:16px}
+
+
+
+.tree-actions{display:flex;align-items:start;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tree-method-details>summary{display:flex;align-items:center;cursor:pointer;color:var(--editor-link);min-height:44px}
+.tree-method-details[open]{flex-basis:100%}
+@media(max-width:600px){
+ .results-heading-actions{top:-44px}
+ .u2-results .results-heading-actions button{font-size:16px}
+ .u2-results .u2-result-tabs button{line-height:18px;padding-block:4px}
+ .tree-search{max-width:none;flex-basis:100%}
+ .tree-actions button{font-size:16px}
+}
+
+body.researcher[data-view=editor][data-step=results][data-method=card-sort] .u2-result-tabs.view-switcher[aria-label="Results view"]{width:max-content;max-width:100%}
+body.researcher[data-view=editor][data-step=results][data-method=card-sort] .u2-result-tabs.view-switcher[aria-label="Results view"]>button{font-size:16px;line-height:18px;padding:4px 12px;min-height:44px;height:44px;flex:0 0 auto}
+@media(min-width:601px){body.researcher[data-view=editor][data-step=results][data-method=card-sort] #editor .mobile-context{display:none}}
+@media(max-width:600px){
+ body.researcher[data-view=editor][data-step=results][data-method=card-sort] .u2-result-tabs.view-switcher[aria-label="Results view"]{width:100%}
+ body.researcher[data-view=editor][data-step=results][data-method=card-sort] .u2-result-tabs.view-switcher[aria-label="Results view"]>button{padding:4px 8px;flex:1}
+ body.researcher[data-view=editor][data-step=results][data-method=card-sort] .u2-result-tabs.view-switcher[aria-label="Results view"]>button:first-child{flex:0 0 60px}
+ body.researcher[data-view=editor][data-step=results][data-method=card-sort] .u2-result-tabs.view-switcher[aria-label="Results view"]>button:nth-child(2){flex:0 0 70px}
+}
+
+body.researcher[data-view=editor] .results-view-settings #version-selector{min-height:var(--twiggle-target)}
+/* Search projection alone compacts ancestor rows; initial geometry is unchanged. */
+.twiggle-tree.tree-search-active .tree-path-node{min-height:44px}
+body.researcher[data-view=editor] .u2-results .tree-search-active .tree-path-node .tree-node-toggle{display:flex;align-items:center;gap:8px;min-height:44px;height:44px;padding:6px 10px}
+.tree-search-active .tree-path-node .tree-node-name{font-size:18px;line-height:24px;white-space:nowrap}
+.tree-search-active .tree-path-node .tree-branch-count{font-size:16px;line-height:22px;white-space:nowrap;margin-left:auto}
+.tree-search-active .tree-path-fold{padding:0}
+.tree-search-active .tree-path-fold button{width:100%;min-height:44px;padding:6px 10px;text-align:left;font-size:16px;line-height:22px;background:var(--editor-selection);color:var(--editor-ink);border:0;border-radius:8px}
+.tree-search-caption{font-size:16px;line-height:24px;margin:0 0 4px;color:var(--editor-muted)}
+/* Naming is a separate action, never nested in expansion. */
+.twiggle-tree .tree-name-enabled{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:stretch}
+body.researcher[data-view=editor][data-step=results][data-method=card-sort] .u2-results .tree-name-action,.twiggle-tree .tree-name-action{grid-column:2;grid-row:1;width:auto;min-width:44px;min-height:44px;padding:0 12px;border:0;border-left:1px solid var(--editor-line);border-radius:0 8px 8px 0;background:transparent;color:var(--editor-link);font-size:16px;overflow-wrap:normal}
+.twiggle-tree .tree-name-enabled .tree-node-name{min-width:0;white-space:normal;overflow-wrap:anywhere;flex:1}
+body.researcher[data-view=editor] .u2-results .tree-search-active .tree-name-enabled .tree-node-toggle{height:auto;min-height:44px}
+.analysis-name-integration{--researcher-sans:var(--twiggle-font-card-label)}
+
+
+@media(max-width:360px){
+ body.researcher[data-view=editor] .u2-results .tree-search-active .tree-name-enabled .tree-node-toggle{display:grid;grid-template-columns:18px minmax(0,1fr);gap:0 4px;padding:6px 8px}
+ .tree-search-active .tree-name-enabled .tree-branch-count{grid-column:2;margin-left:0;justify-self:start}
+}
+
+/* Direct participant names: a 44px disclosure, separate verbatim name controls, then counts. */
+.tree-names-status{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;flex:1 1 280px;min-height:44px}
+.tree-names-status[hidden],.tree-names-status [hidden]{display:none}
+.tree-names-status p{margin:0;font:400 16px/1.5 var(--twiggle-font-card-label);color:var(--editor-muted)}
+.twiggle-tree .tree-observed-enabled{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:8px;align-items:start;padding:8px 12px 8px 8px}
+.twiggle-tree .tree-observed-enabled.tree-name-enabled{grid-template-columns:44px minmax(0,1fr) max-content;padding-right:0}
+.twiggle-tree .tree-observed-enabled>.tree-node-toggle,body.researcher[data-view=editor] .u2-results .tree-observed-enabled>.tree-node-toggle,body.researcher[data-view=editor] .u2-results .tree-search-active .tree-observed-enabled>.tree-node-toggle{grid-column:1;grid-row:1/span 2;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0}
+.twiggle-tree .tree-branch-heading{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:44px}
+.twiggle-tree .tree-observed-enabled>.tree-branch-count{grid-column:2;grid-row:2;margin:0;white-space:normal}
+body.researcher[data-view=editor][data-step=results][data-method=card-sort] .u2-results .tree-observed-enabled>.tree-name-action,.twiggle-tree .tree-observed-enabled>.tree-name-action{grid-column:3;grid-row:1/span 2;align-self:stretch;margin-block:-8px}
+.tree-observed-label{font:400 16px/1.4 var(--twiggle-font-card-label);color:var(--editor-muted)}
+.tree-observed-names{--researcher-serif:var(--twiggle-font-card-label);display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;min-width:0}
+.tree-name-separator{color:var(--editor-muted);font:700 18px/1 var(--twiggle-font-card-label)}
+.twiggle-tree .tree-observed-names button,body.researcher[data-view=editor] .u2-results .tree-observed-names button{min-width:44px;min-height:44px;padding:0 4px;border:0;border-radius:6px;background:transparent;color:var(--editor-link);font:600 18px/1.35 var(--twiggle-font-card-label);text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:none}
+.twiggle-tree .tree-observed-name{text-decoration:underline dotted 2px;text-underline-offset:5px}
+.twiggle-tree .tree-observed-name:hover,.twiggle-tree .tree-observed-name.is-selected{text-decoration-style:solid}
+.twiggle-tree .tree-observed-name.is-selected{background:var(--editor-surface)}
+.twiggle-tree .tree-observed-names .tree-observed-more{padding:0 12px;border:1px solid var(--editor-line);border-radius:22px;font-size:16px;background:var(--editor-surface)}
+.tree-name-preview{position:absolute;z-index:6;box-sizing:border-box;max-width:min(360px,calc(100vw - 48px));padding:10px 12px;border:1px solid var(--editor-muted);border-radius:8px;background:var(--editor-surface);color:var(--editor-ink);font:400 16px/1.4 var(--twiggle-font-card-label);white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 6px 18px rgb(0 0 0 / .14)}
+.branch-name-details{position:absolute;z-index:7;box-sizing:border-box;width:min(496px,calc(100vw - 48px));padding:16px 24px 24px;border:1px solid var(--editor-muted);border-radius:12px;background:var(--editor-surface);color:var(--editor-ink);box-shadow:0 14px 36px rgb(0 0 0 / .16)}
+.branch-name-details.branch-details-side::before{content:'';position:absolute;left:-41px;top:var(--branch-details-anchor,22px);width:40px;height:2px;background:var(--editor-link)}
+.branch-name-details,.branch-name-sheet{font:400 18px/1.5 var(--twiggle-font-card-label,Inter,Arial,sans-serif)}
+.branch-details-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.branch-name-details h2,.branch-name-sheet h2{margin:0;font:400 26px/1.3 var(--twiggle-font-heading,'Source Serif 4',Georgia,serif)}
+.branch-name-details h3,.branch-name-sheet h3{--researcher-serif:var(--twiggle-font-card-label,Inter,Arial,sans-serif);margin:16px 0 8px;font:600 16px/1.4 var(--twiggle-font-card-label,Inter,Arial,sans-serif);color:var(--twiggle-muted)}
+.branch-name-details button,.branch-name-sheet button{min-height:44px;min-width:44px}
+.branch-details-close{padding:0;font-size:18px}
+.branch-name-list,.branch-card-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.branch-name-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;box-sizing:border-box;padding:6px 12px;border-radius:8px}
+.branch-name-row[aria-current=true]{background:var(--twiggle-selection);box-shadow:inset 3px 0 0 var(--twiggle-accent);font-weight:600}
+.branch-name-label,.branch-card-label{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.branch-name-count{flex:none;font-size:16px;color:var(--twiggle-muted)}
+.branch-card-list li{box-sizing:border-box;min-height:44px;padding:8px 12px;border:1px solid var(--twiggle-line);border-radius:8px}
+.branch-details-caption,.branch-details-note{margin:12px 0 0;font-size:16px;color:var(--twiggle-muted)}
+.branch-details-edit{margin-top:16px}
+.branch-name-sheet{position:fixed;inset:auto 0 0;box-sizing:border-box;width:100%;max-width:100%;max-height:85dvh;margin:0;overflow:auto;overscroll-behavior:contain;padding:16px 16px max(20px,env(safe-area-inset-bottom));border:0;border-radius:18px 18px 0 0;background:var(--twiggle-surface,#fff);color:var(--twiggle-ink)}
+.branch-name-sheet::backdrop{background:rgb(0 0 0 / .4)}
+.branch-name-sheet :focus-visible,.branch-name-details :focus-visible{outline:3px solid var(--editor-link,#315fab);outline-offset:2px}
+.branch-name-details .branch-details-body{overflow:auto;overscroll-behavior:contain}
+.twiggle-tree .tree-branch-heading .tree-node-name,.twiggle-tree .tree-observed-names button,.tree-name-preview,.branch-name-label,.branch-card-label{overflow-wrap:break-word;word-break:normal}
+@media(max-width:600px){
+ .twiggle-tree .tree-observed-enabled{column-gap:4px;padding-left:4px}
+ body.researcher[data-view=editor][data-step=results][data-method=card-sort] .u2-results .tree-observed-enabled>.tree-name-action,.twiggle-tree .tree-observed-enabled>.tree-name-action{padding:0 8px}
+}
+
+/* Option B: disclosure and the name are separate targets. Only the circular
+   mark paints inside the native 44px disclosure target. */
+.twiggle-tree .tree-branch-heading[hidden],.twiggle-tree .tree-node-name[hidden]{display:none}
+.tree-similarity-context,.tree-similarity-axis[hidden]{display:none}
+.twiggle-tree .tree-join-button:hover{background:transparent!important}
+.tree-join-mark{display:grid;place-items:center;box-sizing:border-box;width:18px;height:18px;border:1px solid var(--editor-surface,#fff);border-radius:50%;background:var(--editor-link,#2c5ba8);color:var(--editor-surface,#fff);font:700 14px/1 var(--twiggle-font-card-label)}
+.twiggle-tree .tree-observed-names button.tree-observed-name{font-weight:400;color:var(--editor-ink);text-decoration:none}
+.twiggle-tree .tree-observed-names button.tree-observed-name:hover,.twiggle-tree .tree-observed-names button.tree-observed-name:focus-visible{text-decoration:underline}
+
+/* This desktop geometry is intentionally scoped to Tree. */
+.u2-results .twiggle-tree.tree-option-b{--tree-panel-width:calc(100vw - 80px);width:var(--tree-panel-width);margin-inline:calc((100% - var(--tree-panel-width))/2)}
+.tree-option-b .tree-similarity-context{display:block;margin:12px 0;color:var(--editor-muted)}
+.tree-option-b .tree-toolbar{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.tree-option-b .tree-tools,.tree-option-b .tree-actions{margin:0}
+.tree-option-b .tree-tools{flex:0 1 360px}
+.tree-option-b .tree-scroll{height:calc(100dvh - 260px)}
+.tree-option-b .tree-similarity-axis{position:sticky;top:0;z-index:4;box-sizing:border-box;height:72px;background:var(--editor-surface);border-bottom:1px solid var(--editor-line);color:var(--editor-muted);font:400 14px/20px var(--twiggle-font-card-label)}
+.tree-similarity-axis span{position:absolute;white-space:nowrap}
+.tree-similarity-column{top:47px}
+/* Keep the explanations within the scrollport while the quantitative rail pans. */
+.tree-similarity-captions{position:sticky;left:0;box-sizing:border-box;width:var(--ruler-viewport);padding:9px 16px 0;display:grid;grid-template-columns:1fr 1fr;align-content:start;column-gap:12px;pointer-events:none}
+.tree-similarity-captions span{position:static}
+.tree-similarity-direction{grid-area:1 / 2 / span 2;justify-self:end;align-self:center}
+.tree-similarity-line{top:59px;border-top:1px solid var(--editor-muted)}
+.tree-similarity-tick{top:53px;height:7px;border-left:1px solid var(--editor-muted)}
+.tree-similarity-break{top:49px;padding-inline:3px;line-height:16px;transform:translateX(-50%);background:var(--editor-surface);font-weight:600}
+.tree-option-b .tree-spatial-node{display:block;z-index:auto;min-height:0;border:0;border-radius:0;padding:0;background:transparent;pointer-events:none}
+.tree-option-b .tree-spatial-node :is(button,[data-leaf-id],.tree-card-label){pointer-events:auto}
+.tree-option-b .tree-card-node{display:flex;align-items:flex-start}
+.tree-option-b .tree-card-node .tree-card-label{display:block;transform:translateY(-50%);position:absolute;top:var(--join-y);max-width:100%;font-size:16px!important;line-height:1.35!important}
+.tree-option-b .tree-branch-count{display:none}
+.tree-option-b .tree-group-node[data-visible-row] .tree-branch-count{display:block;position:absolute;left:0;top:var(--join-y);transform:translateY(-50%);margin:0;color:var(--editor-muted);white-space:nowrap;font-size:14px}
+body.researcher[data-view=editor] .u2-results .tree-option-b .tree-observed-enabled>.tree-join-button,.twiggle-tree.tree-option-b .tree-observed-enabled>.tree-join-button{position:absolute;z-index:3;left:var(--join-x);top:var(--join-y);transform:translate(-50%,-50%);background:transparent;border:0;border-radius:50%;display:grid;grid-template:1fr / 1fr;place-items:center}
+.tree-option-b .tree-branch-heading{position:absolute;left:calc(var(--join-x) + 24px);top:calc(var(--join-y) - 3px);width:max-content;max-width:var(--name-width);min-height:0;transform:translateY(-100%)}
+.tree-option-b .tree-name-before-join .tree-branch-heading{left:calc(var(--join-x) - 24px);transform:translate(-100%,-100%)}
+.tree-option-b .tree-observed-names{flex-wrap:nowrap;gap:4px}
+body.researcher[data-view=editor] .u2-results .tree-option-b .tree-observed-names button,.tree-option-b .tree-observed-names button{padding:0;min-width:44px;font-size:14px;line-height:1.35}
+body.researcher[data-view=editor] .u2-results .tree-option-b .tree-observed-names button.tree-observed-name,.tree-option-b .tree-observed-names button.tree-observed-name{font-weight:600;color:var(--editor-muted);box-sizing:border-box;min-width:0;max-width:100%;display:flex;align-items:end;text-align:left}
+.tree-option-b .tree-branch-heading .tree-node-name{display:none}
+.tree-option-b .tree-observed-names .tree-observed-more{flex:none;padding:0 4px;border:0;background:none;color:var(--editor-link);font-size:13px}
+.tree-option-b .tree-path-fold button{width:max-content;position:absolute;left:var(--join-x);top:var(--join-y);transform:translateY(-50%);padding-inline:8px}
+.tree-option-b .tree-similarity-edges path{stroke:#8491a3;stroke-width:1.5}
+.tree-option-b .tree-similarity-edges path[data-match-path=true]{stroke:var(--editor-link);stroke-width:2.5}
+.tree-similarity-point{fill:#8491a3}
+.tree-option-b .tree-spatial-node[data-search-match]{outline-offset:-1px;border-radius:4px}
+
+/* Share the active plot's gutter with the Results heading and controls.
+   Keep the study chrome, raw responses and the dedicated IA screen in their own layouts. */
+body.researcher[data-view=editor][data-step=results][data-method=card-sort] .editor-main:has(.tree-meta):not(:has(.ia-launch[data-ia-screen])){
+ --results-gutter:24px;
+ max-width:none;
+ padding-inline:var(--results-gutter);
+ & :is(.twiggle-tree,.twiggle-matrix){width:100%;margin-inline:0}
+ & .ia-launch:not([data-ia-screen]) .u4-draft-launch{justify-content:flex-end}
+ @media(min-width:601px){&:has(.tree-presentation .tree-option-b){--results-gutter:40px}}
+ @media(max-width:600px){--results-gutter:16px}
+ @media(max-width:360px){& .ia-launch .u4-draft-launch button{padding-inline:8px}}
+}

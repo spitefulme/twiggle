@@ -5,6 +5,7 @@ from django.db.models.functions import Cast
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_safe
 
 from researchloop.governance import authority
 from researchloop.governance.coordinator import admit_study
@@ -20,6 +21,7 @@ from researchloop.studies.models import (
 )
 
 
+@require_safe
 @ensure_csrf_cookie
 def shell(request):
     from researchloop.interaction.views import problem
@@ -33,7 +35,7 @@ def shell(request):
         "u5/governance.html",
         {
             "workspace_id": member.workspace_id,
-            "erasure_available": authority.configured(),
+            "erasure_available": authority.admission_available(),
         },
     )
 
