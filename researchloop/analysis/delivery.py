@@ -3,7 +3,8 @@
 from dataclasses import dataclass
 
 from researchloop.analysis import ports
-from researchloop.analysis.models import AnalysisJob, AnalysisResult, AnnotationState
+from researchloop.analysis.models import AnalysisCohort, AnalysisJob, AnalysisResult, AnnotationState
+from django.db.models import Q
 from researchloop.governance.services import read_delivery_fence
 from researchloop.interaction.errors import Problem
 
@@ -20,7 +21,29 @@ class Evidence:
         return [row for row in self.rows if status is None or status in row["statuses"]]
 
 
-def _card_rows(public, cohort, suppressed):
+def _naming_fact_matches(row, fact):
+    if row['structuralStatus'] != 'valid' or row['status'] != 'submitted':
+        return True
+    groups = [{'groupId': group['groupId'], 'parentGroupId': group.get('parentGroupId')}
+              for group in row['groups']]
+    return (row.get('responseId') == fact.get('responseId') and
+            row.get('membership') == fact.get('membership') and groups == fact.get('groups'))
+
+
+def _card_groups(groups, naming):
+    keys = ("groupId", "label", "parentGroupId", "owner") if naming else ("groupId", "label", "parentGroupId")
+    return [
+        {
+            key: group[key]
+            for key in keys
+            if key in group and isinstance(group[key], (str, type(None)))
+        }
+        for group in groups
+        if isinstance(group, dict)
+    ]
+
+
+def _card_rows(public, cohort, suppressed, *, naming=False):
     snapshot = cohort.snapshot
     captured = snapshot.get("records")
     if not isinstance(captured, list):
@@ -55,15 +78,7 @@ def _card_rows(public, cohort, suppressed):
                 "status": row["status"],
                 "structuralStatus": row["structuralStatus"],
                 "statuses": sorted(tags),
-                "groups": [
-                    {
-                        key: group[key]
-                        for key in ("groupId", "label", "parentGroupId")
-                        if key in group and isinstance(group[key], (str, type(None)))
-                    }
-                    for group in row["groups"]
-                    if isinstance(group, dict)
-                ],
+                "groups": _card_groups(row["groups"], naming),
                 "membership": {
                     key: value
                     for key, value in row["membership"].items()
@@ -71,6 +86,8 @@ def _card_rows(public, cohort, suppressed):
                 },
             }
         )
+        if naming:
+            rows[-1]['namingFactMatches'] = _naming_fact_matches(row, fact)
     return rows, contributors
 
 
@@ -120,7 +137,7 @@ def _tree_rows(public, cohort, suppressed, payload):
 
 
 def from_result(
-    user, study_id, version_id, *, result_id=None, job_id=None, cohort_id=None
+    user, study_id, version_id, *, result_id=None, job_id=None, cohort_id=None, naming=False
 ):
     """Use inside a Governance delivery gate and transaction owned by caller."""
     public = ports.authorized_version(user, study_id, version_id)
@@ -170,12 +187,60 @@ def from_result(
         ).first()
         if annotation is None or annotation.revision != cohort.annotation_revision:
             raise Problem("COHORT_STALE", 409)
-        rows, subjects = _card_rows(public, cohort, suppressed)
+        rows, subjects = _card_rows(public, cohort, suppressed, naming=naming)
     else:
         raise Problem("FULL_ANALYSIS_UNAVAILABLE", 503)
     if subjects != complete_subjects:
         raise Problem("COHORT_STALE", 409)
     return Evidence(public, result, rows, subjects, generation)
+
+
+def recovery_card_subjects(cohort, content):
+    """Establish exact caption attribution using the existing owner projection.
+
+    Called only inside the trusted recovery gate/transaction. No suppression
+    filter: this is erasure inventory, not participant-content delivery.
+    """
+    from types import SimpleNamespace
+    from researchloop.analysis.cards import select_cohort
+
+    refs, snapshot = cohort.subject_references, cohort.snapshot
+    if (not isinstance(refs, list) or any(not isinstance(s, str) or not s for s in refs)
+            or len(refs) != len(set(refs)) or not isinstance(snapshot, dict)):
+        raise Problem('COHORT_STALE', 409)
+    records = snapshot.get('records')
+    if (not isinstance(records, list) or any(not isinstance(row, dict) for row in records)
+            or not isinstance(cohort.exclusion_reasons, dict)
+            or not isinstance(cohort.included_response_ids, list)):
+        raise Problem('COHORT_STALE', 409)
+    try:
+        if len({row['evidenceId'] for row in records}) != len(records):
+            raise Problem('COHORT_STALE', 409)
+        # Use persistent owner selection facts; a legacy-compatible snapshot
+        # need not duplicate the exclusions field to establish attribution.
+        selected = select_cohort(records, cohort.exclusion_reasons)
+        if (selected['counts'] != cohort.counts or
+                {row['responseId'] for row in selected['included']} != set(cohort.included_response_ids)):
+            raise Problem('COHORT_STALE', 409)
+        _, subjects = _card_rows(SimpleNamespace(version_id=cohort.version_id, content=content),
+                                 cohort, set())
+    except (KeyError, TypeError, ValueError) as error:
+        raise Problem('COHORT_STALE', 409) from error
+    if subjects != set(refs):
+        raise Problem('COHORT_STALE', 409)
+    return sorted(subjects)
+
+
+def affected_cohort_ids(workspace_id, subjects, *, study_id=None):
+    """Owner-attributed erasure scope; call before cohort attribution disappears."""
+    scope = AnalysisCohort.objects.filter(workspace_id=workspace_id)
+    if study_id is not None:
+        scope = scope.filter(study_id=study_id)
+    affected = Q(pk__in=[])
+    for subject in subjects:
+        affected |= Q(subject_references__contains=[str(subject)])
+        affected |= Q(snapshot__records__contains=[{'subjectReference': str(subject)}])
+    return list(scope.filter(affected).values_list('pk', flat=True))
 
 
 def source_study(version_id, result_id):
@@ -187,6 +252,35 @@ def source_study(version_id, result_id):
     if study_id is None:
         raise Problem("NOT_FOUND", 404)
     return str(study_id)
+
+
+def card_source_stamp(public, job_id, cohort_id):
+    """Project exact card-sort source metadata under the caller's delivery gate."""
+    generation, revision, suppressed = read_delivery_fence(public.workspace_id)
+    job_generation = (
+        AnalysisJob.objects.filter(pk=job_id, workspace_id=public.workspace_id,
+                                   version_id=public.version_id, cohort_id=cohort_id,
+                                   status="succeeded")
+        .values_list("deletion_generation", flat=True).first()
+    )
+    if job_generation is None:
+        raise Problem("COHORT_STALE", 409)
+    sources = list(AnalysisResult.objects.filter(
+        cohort_id=cohort_id, cohort__workspace_id=public.workspace_id,
+        cohort__study_id=public.study_id, cohort__version_id=public.version_id,
+        cohort__frozen_revision_id=public.frozen_revision_id,
+    ).values_list("pk", "cohort__subject_references", "cohort__suppression_revision",
+                  "cohort__annotation_revision")[:2])
+    if len(sources) != 1:
+        raise Problem("COHORT_STALE", 409)
+    result_id, contributors, suppression_revision, annotation_revision = sources[0]
+    if set(contributors) & suppressed:
+        raise Problem("SUPPRESSED", 403)
+    if (job_generation != generation or suppression_revision != revision or
+        not AnnotationState.objects.filter(version_id=public.version_id,
+                                           revision=annotation_revision).exists()):
+        raise Problem("COHORT_STALE", 409)
+    return result_id, generation, sorted(contributors)
 
 
 def authorize_stamp(user, selected):

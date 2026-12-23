@@ -56,7 +56,7 @@ def capture(user, evidence, status=None):
     )[0]
 
 
-def current(user, selected, *, hydrate=True):
+def current(user, selected, *, hydrate=True, naming=False):
     if selected.revoked or selected.actor_id != user.pk:
         raise Problem("COHORT_STALE", 409)
     if not hydrate:
@@ -67,6 +67,7 @@ def current(user, selected, *, hydrate=True):
         str(selected.study_id),
         str(selected.version_id),
         result_id=selected.analysis_id,
+        naming=naming,
     )
     if (
         proof.generation != selected.generation
@@ -88,6 +89,8 @@ def filtered_response(request, study_id, version_id, job_id):
 
 
 def _presentation(request, study_id, version_id, job_id, status, public, resources):
+    from researchloop.evidence_delivery import candidates
+
     with handoff.scope(public.workspace_id, resources), transaction.atomic():
         proof = delivery.from_result(request.user, study_id, version_id, job_id=job_id)
         selected = capture(request.user, proof, status)
@@ -120,6 +123,7 @@ def _presentation(request, study_id, version_id, job_id, status, public, resourc
                 "cohortManifest": payload.get("cohortManifest") or payload["cohort"],
                 "evidenceSelection": {
                     "analysisId": str(proof.result.pk),
+                    "latestCandidateIaId": candidates.latest_id(selected),
                     "status": status,
                     "detailCount": len(details),
                     "details": page,

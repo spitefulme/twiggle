@@ -1,6 +1,6 @@
 from researchloop.interaction.errors import Problem
 from researchloop.interaction.thin_bounds import identifier as check_id
-from researchloop.cards.labels import validate_label
+from researchloop.cards.labels import validate_label, validate_instructions
 from researchloop.cards.topology import CARD_LIMIT, GROUP_LIMIT, validate_forest
 
 
@@ -12,7 +12,7 @@ def validate(content):
         or content["mode"] not in {"open", "closed", "hybrid"}
     ):
         raise Problem("INVALID_DEFINITION")
-    validate_label(content["instructionText"], limit=2000, empty=True)
+    validate_instructions(content["instructionText"])
     for key, identifier in [("cards", "cardId"), ("fixedGroups", "groupId")]:
         rows = content[key]
         limit = CARD_LIMIT if key == "cards" else GROUP_LIMIT

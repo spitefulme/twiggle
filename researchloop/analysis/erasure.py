@@ -63,6 +63,11 @@ def erase_scoped_cohorts(
                 state.save(update_fields=["coding", "exclusions", "revision"])
     else:
         states.delete()
+    from researchloop.evidence_delivery.display_name_erasure import erase_cohorts
+
+    # Invoke the caption owner while exact affected-cohort attribution exists;
+    # U4 coordinator delivery may run before OR after this analysis owner.
+    erase_cohorts(workspace_id, list(scope.values_list('pk', flat=True)))
     jobs = AnalysisJob.objects.filter(cohort__in=scope)
     AnalysisRequestReceipt.objects.filter(job__in=jobs).delete()
     AnalysisResult.objects.filter(cohort__in=scope).delete()
@@ -141,7 +146,11 @@ def erase_derived_subject(workspace_id, subject, generation):
         job_ids = list(
             AnalysisJob.objects.filter(cohort_id__in=ids).values_list("pk", flat=True)
         )
+        from researchloop.evidence_delivery.display_name_erasure import erase_cohorts
+
+        caption_counts = erase_cohorts(workspace_id, ids)
         counts = {
+            **caption_counts,
             "requestReceipts": AnalysisRequestReceipt.objects.filter(
                 job_id__in=job_ids
             ).delete()[0],

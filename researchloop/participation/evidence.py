@@ -26,7 +26,11 @@ def tree_analysis_snapshot(version_id, suppressed, *, attribution=False):
     revision and journal append commit atomically. Suppression/cleanup is
     excluded by the caller's shared delivery gate.
     """
-    clock = EvidenceClock.objects.filter(version_id=version_id).values("revision")[:1]
+    clock = (
+        EvidenceClock.objects.filter(version_id=version_id)
+        .order_by("pk")
+        .values("revision")[:1]
+    )
     rows = list(
         ParticipantSession.objects.filter(version_id=version_id)
         .exclude(pk__in=suppressed)

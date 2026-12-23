@@ -125,7 +125,7 @@ def response(request, path):
                 return render(state, 202, True)
             if state["state"] != "succeeded":
                 raise Problem("ANALYSIS_FAILED", 503)
-            return render(jobs.result(*args, job_id))
+            return render({**jobs.result_with_identity(*args, job_id), "jobId": str(job_id)})
         raise Problem("NOT_FOUND", 404)
 
     if selection_requested:

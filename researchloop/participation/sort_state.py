@@ -2,8 +2,9 @@
 
 import copy
 import json
+import re
 
-from researchloop.cards.labels import validate_label
+from researchloop.cards.labels import WHITESPACE, unicode, validate_label
 from researchloop.cards.topology import validate_forest
 from researchloop.interaction.errors import Problem
 
@@ -38,6 +39,10 @@ def ordered_snapshot(state, content):
 
 
 def validate_snapshot(state, content):
+    if "nextGroupNumber" in state and (
+        type(state["nextGroupNumber"]) is not int or state["nextGroupNumber"] < 1
+    ):
+        raise Problem("INVALID_SORT_STATE")
     # Existing delivery ceiling2MiB minus maximum262144-byte definition request
     # and16384 bytes of bounded session/ID envelope. This is a transport error,
     # not a reduced grapheme/group/card product limit. Never truncate raw text.
@@ -114,7 +119,9 @@ def complete_validated(value, content):
     ordered_snapshot and can reuse that exact returned value without validating
     the same immutable input twice.
     """
-    if any(parent is None for parent in value["membership"].values()):
+    if placeholder_group_ids(value, content) or any(
+        parent is None for parent in value["membership"].values()
+    ):
         return False
     used = set(value["membership"].values())
     nodes = {g["groupId"]: g for g in value["groups"]}
@@ -125,3 +132,33 @@ def complete_validated(value, content):
             cursor = nodes[cursor].get("parentGroupId")
     fixed = {g["groupId"] for g in content["fixedGroups"]}
     return all(g["groupId"] in used or g["groupId"] in fixed for g in value["groups"])
+
+
+def placeholder_number(label):
+    """Match defaults without changing accepted raw labels or fixed definitions.
+
+    NFKC handles full-width/compatibility letters and digits; whitespace is the
+    same pinned Unicode White_Space property used by participant validation.
+    The numeric grammar is ASCII after NFKC (including zero/leading zeroes).
+    """
+    normalized = unicode.normalize("NFKC", label).casefold()
+    normalized = " ".join(token for token in WHITESPACE.split(normalized) if token)
+    match = re.fullmatch(r"group ([0-9]+)", normalized)
+    return int(match[1]) if match else None
+
+
+def placeholder_group_ids(value, content):
+    """Owner-internal projection for an already validated snapshot."""
+    fixed = {g["groupId"] for g in content["fixedGroups"]}
+    return [
+        g["groupId"] for g in value["groups"]
+        if g["groupId"] not in fixed and placeholder_number(g["label"]) is not None
+    ]
+
+
+def next_placeholder_number(value):
+    """Recover legacy snapshots and avoid collisions at every hierarchy depth."""
+    numbers = [placeholder_number(g["label"]) for g in value["groups"]]
+    return max(value.get("nextGroupNumber", 1), max(
+        (number + 1 for number in numbers if number is not None), default=1,
+    ))

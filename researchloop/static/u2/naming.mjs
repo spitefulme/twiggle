@@ -1,9 +1,11 @@
+import {action,dialogPresentation} from '../shared/participant-system.mjs';
 import {element,announce} from '../u1/api.mjs';
 import {validateLabel,tokens,graphemes} from './unicode.mjs';
 import {destinations} from './destinations.mjs';
 
+function actionButton(text,id,style){return action(text,{variant:style,id});}
 function button(text,id,action,style='secondary'){
- const node=element('button',text,{type:'button','data-testid':id,class:style});node.onclick=action;return node;
+ const result=actionButton(text,id,style);result.onclick=action;return result;
 }
 const messages={LABEL_REQUIRED:'Enter a group name.',LABEL_TOKEN_LIMIT:'Use 7 words or fewer.',
  LABEL_LENGTH_LIMIT:'Use 120 graphemes or fewer.',UNSAFE_TEXT:'Remove line breaks or unsafe formatting controls.'};
@@ -69,5 +71,5 @@ export function openParentPicker({root,source,groups,ranks=[],mode='hybrid',elig
  dialog.append(heading,fieldset,button('Continue','parent-continue',()=>{if(!selected)return;dialog.close();choose(selected,raw);},'primary'),
   button('Cancel','parent-cancel',()=>{dialog.close();cancel();}));
  dialog.addEventListener('cancel',event=>{event.preventDefault();dialog.close();cancel();});
- dialog.onclose=()=>dialog.remove();root.append(dialog);dialog.showModal();dialog.querySelector('input:checked')?.focus();
+ dialog.onclose=()=>dialog.remove();root.append(dialog);dialogPresentation(dialog,{variant:dialog.classList.contains('editor-sheet')?'sheet':'center'});dialog.showModal();dialog.querySelector('input:checked')?.focus();
 }

@@ -18,7 +18,7 @@ class AnalysisVersion:
     content: dict
 
 
-def authorized_version(user, study_id, version_id, *, lock=False):
+def authorized_version(user, study_id, version_id, *, lock=False, reject_revoked=False):
     study = get_study(user, study_id, lock)
     versions = PublishedVersion.objects.filter(study=study, pk=version_id)
     if lock:
@@ -26,6 +26,8 @@ def authorized_version(user, study_id, version_id, *, lock=False):
     version = versions.first()
     if version is None:
         raise Problem("NOT_FOUND", 404)
+    if reject_revoked and version.state == "revoked":
+        raise Problem("SOURCE_REVOKED", 403)
     return AnalysisVersion(
         study.pk,
         version.pk,

@@ -318,6 +318,7 @@ def contract_projection(result, cohort, counts, frozen_revision_id):
         }
     return {
         "method": "card-sort",
+        "metric": result["metric"],
         "versionId": cohort["versionId"],
         "frozenRevisionId": str(frozen_revision_id),
         "cohort": copy.deepcopy(cohort),

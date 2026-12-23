@@ -6,11 +6,14 @@ import json
 from researchloop.interaction.errors import Problem
 from researchloop.participation import services as participants
 from researchloop.studies import services as studies
-from researchloop.trees.services import validate_v2
+from researchloop.trees.services import validate_item_tree
 
 
-def author_draft(request, study_id):
-    return studies.draft_data(require_tree(studies.get_study(request.user, study_id)))
+def author_draft(request, study_id, *, include_origin=True):
+    return studies.draft_data(
+        require_tree(studies.get_study(request.user, study_id)),
+        author=request.user if include_origin else None,
+    )
 
 
 def require_tree(study):
@@ -20,8 +23,8 @@ def require_tree(study):
 
 
 def preview(request, study_id):
-    draft = author_draft(request, study_id)
-    validate_v2(draft["content"], publishing=True)
+    draft = author_draft(request, study_id, include_origin=False)
+    validate_item_tree(draft["content"], publishing=True)
     return JsonResponse(
         {
             "method": draft["method"],

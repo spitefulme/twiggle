@@ -37,3 +37,32 @@
   .u4-evidence:not(.u4-evidence--card)>.u4-evidence-controls{grid-template-columns:minmax(10rem,1fr) auto minmax(8rem,1fr);align-items:end}
 }
 @media(max-width:550px){.u4-evidence{padding:.75rem}.u4-job-controls>label{flex-basis:100%}.u4-candidate-actions>*{flex:1 1 10rem}}
+/* One native Export panel; shared fonts, action and surface tokens. */
+.u4-evidence--card{display:contents}
+.u4-export-dialog{--researcher-sans:var(--twiggle-font-card-label);position:fixed;inset:148px 48px auto auto;margin:0;width:min(400px,calc(100vw - 48px));max-height:calc(100dvh - 160px);box-sizing:border-box;overflow:auto;padding:24px;border:1px solid var(--editor-line);border-radius:16px;background:var(--editor-surface);color:var(--editor-ink);font:400 18px/1.5 var(--researcher-sans,Inter,Arial,sans-serif);box-shadow:0 16px 48px rgb(0 0 0 / .18)}
+.u4-export-dialog[open]{display:grid;gap:12px}
+.u4-export-dialog:not([open]){display:none}
+.u4-export-dialog::backdrop{background:rgb(0 0 0 / .32)}
+.u4-export-header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.u4-export-header h2{font:700 24px/1.25 var(--twiggle-font-heading);margin:0}
+.u4-export-dialog .u4-export-close{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;font-size:26px;background:transparent;border:0;color:var(--editor-ink)}
+.u4-export-formats{display:flex;gap:8px;flex-wrap:wrap;min-width:0;padding:0;border:0;margin:0}
+.u4-export-formats legend{font-size:18px;font-weight:700;padding:0;margin-bottom:8px}
+.u4-export-dialog .u4-export-format{display:flex;gap:8px;align-items:center;flex:1 1 auto;min-height:44px;margin:0;padding:0;box-sizing:border-box;font-size:18px;font-weight:400;cursor:pointer}
+body.researcher[data-view=editor] .u4-export-dialog .u4-export-format input[type=radio]{width:24px;height:24px;min-width:24px;min-height:24px;flex:none;margin:0;padding:0;accent-color:var(--editor-link)}
+.u4-export-dialog .u4-export-help,.u4-export-dialog [role=status],.u4-export-dialog .u4-evidence-context{font:400 16px/1.5 var(--researcher-sans,Inter,Arial,sans-serif);color:var(--editor-muted);margin:0}
+.u4-export-dialog label{margin:0}
+.u4-export-dialog:not(:has(.u4-export-options[open]))>.u4-export-help{display:none}
+.u4-export-context{margin:0;font-size:16px;color:var(--editor-muted)}
+.u4-export-options>summary{display:flex;align-items:center;min-height:44px;color:var(--editor-link);font-size:16px;cursor:pointer}
+.u4-export-options>summary::after{content:'\25b8';margin-inline-start:8px}
+.u4-export-options[open]>summary::after{content:'\25be'}
+.u4-export-options[open]>.u4-evidence-controls{margin-top:12px}
+.u4-export-dialog .u4-evidence-controls{display:grid;gap:12px}
+.u4-export-dialog select{min-height:44px;font-size:18px;color:var(--editor-ink);background:var(--editor-surface);border:1px solid var(--editor-line);border-radius:8px;padding:8px}
+.u4-export-dialog button,.u4-export-dialog a[download],.u4-export-dialog summary{min-height:44px;box-sizing:border-box;font-size:16px}
+.u4-export-dialog>.primary,.u4-export-dialog a.primary{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;background:var(--editor-action);color:var(--editor-ink);font:700 18px/1.5 var(--researcher-sans,Inter,Arial,sans-serif);border:0;border-radius:10px;padding:10px 16px;text-decoration:none}
+.u4-export-dialog .u4-job-controls{display:grid;gap:8px;min-width:0}
+.u4-export-dialog :focus-visible{outline:3px solid var(--editor-link);outline-offset:3px}
+.u4-export-dialog [hidden]{display:none!important}
+@media(max-width:600px){.u4-export-dialog{inset:auto 0 0;width:100%;max-height:calc(100dvh - 64px);padding:24px 24px calc(24px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;border-bottom:0}}

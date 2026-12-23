@@ -21,6 +21,10 @@ if origin.scheme == 'http' and origin.hostname not in {'127.0.0.1', 'localhost'}
 DEBUG = False
 U1_ALLOW_SYNTHETIC = False
 TWIGGLE_PORTABLE = True
+# Optional durable read-verification provider. This does NOT enable HTTP write
+# admission; the operator command holds an authenticated, scope-bound grant.
+U5_OPERATIONAL_ROOT = os.environ.get('TWIGGLE_ERASURE_JOURNAL_ROOT')
+U5_RUNTIME_IMAGE = os.environ.get('TWIGGLE_RUNTIME_IMAGE_ID')
 ALLOWED_HOSTS = [origin.hostname, '127.0.0.1']
 CSRF_TRUSTED_ORIGINS = [ORIGIN]
 DATABASES = {'default': {'ENGINE': 'django.db.backends.postgresql', 'NAME': 'twiggle', 'USER': os.environ.get('TWIGGLE_DATABASE_USER', 'twiggle'), 'PASSWORD': os.environ['POSTGRES_PASSWORD'], 'HOST': 'db', 'PORT': '5432', 'CONN_MAX_AGE': 0}}

@@ -13,7 +13,13 @@ const tabs = [...main.querySelectorAll('[role="tab"]')];
 let studies = new Map();
 let audit = [];
 
-function activate(tab, focus) {
+function activate(tab, focus, replace = false) {
+  const section = tab === tabs[1] ? "audit" : "members";
+  const path = `/governance/${section}/`;
+  if (window.location.pathname !== path || window.location.search) {
+    window.history[replace ? "replaceState" : "pushState"]({}, "", path);
+  }
+  document.title = `Twiggle — Workspace ${section === "audit" ? "audit" : "members"}`;
   for (const item of tabs) {
     const active = item === tab;
     item.setAttribute("aria-selected", String(active));
@@ -22,6 +28,10 @@ function activate(tab, focus) {
   }
   if (focus) tab.focus();
 }
+
+const tabFromURL = () => tabs[window.location.pathname === "/governance/audit/" ? 1 : 0];
+window.addEventListener("popstate", () => activate(tabFromURL(), false, true));
+activate(tabFromURL(), false, true);
 
 for (const [index, tab] of tabs.entries()) {
   tab.addEventListener("click", () => activate(tab, false));

@@ -1,5 +1,5 @@
 from researchloop.interaction.errors import Problem
-from researchloop.cards.labels import validate_label
+from researchloop.cards.labels import validate_label, validate_instructions
 from researchloop.interaction.thin_bounds import (
     identifier,
     text,
@@ -8,6 +8,11 @@ from researchloop.interaction.thin_bounds import (
     TREE_TASK_LIMIT,
     TREE_ROUTE_LIMIT,
 )
+
+V2_OCCURRENCE_LIMIT = 1000
+_OCCURRENCES_PATH = "/occurrences"
+V2_LEGACY_INVENTORY_LIMIT = 500
+V2_ITEM_ROW_LIMIT = V2_OCCURRENCE_LIMIT + V2_LEGACY_INVENTORY_LIMIT
 
 
 def _v2_rows(content, key, identifier_key, limit):
@@ -117,7 +122,62 @@ def _v2_task(task, resources, nodes, placed, publishing):
         raise Problem("INVALID_TARGET")
 
 
+def validate_item_tree(content, *, publishing=False):
+    """Validate destination V2 shape and bounds, including typed previews."""
+    return _validate_v2(content, publishing, item_capacity=True)
+
+
+def validate_item_publication(content):
+    """New versions must be saved as items; do not convert during publication."""
+    validate_item_tree(content, publishing=True)
+    if any(node["kind"] == "heading" for node in content["occurrences"]):
+        code = "INVALID_TOPOLOGY"
+        raise Problem(code, field_errors=[{
+            "path": _OCCURRENCES_PATH,
+            "code": code,
+            "message": "Save the Tree draft to make every item selectable before sharing",
+        }])
+
+
+def _new_heading_item_id(occurrence_id, used):
+    # Match the working editor's ID convention without replacing existing IDs.
+    base = "item-" + occurrence_id[:14]
+    candidate = base
+    suffix = 0
+    while candidate in used:
+        suffix += 1
+        candidate = f"{base}-{suffix}"
+    used.add(candidate)
+    return candidate
+
+
+def normalize_item_write(content):
+    """Convert validated legacy input during an explicit destination draft save."""
+    # Validate before allocating IDs so malformed links or targets cannot gain
+    # meaning from a newly generated ID. Each addition is placed, not inventory.
+    validate_item_tree(content)
+    resources = list(content["resources"])
+    used = {row["resourceId"] for row in resources}
+    occurrences = []
+    for node in content["occurrences"]:
+        if node["kind"] == "heading":
+            item_id = _new_heading_item_id(node["occurrenceId"], used)
+            node = {**node, "kind": "resource", "resourceId": item_id}
+            resources.append({"resourceId": item_id, "label": node.pop("displayLabel")})
+        occurrences.append(node)
+    return {**content, "resources": resources, "occurrences": occurrences}
+
+
 def validate_v2(content, *, publishing=False):
+    return _validate_v2(content, publishing, item_capacity=False)
+
+
+def _unplaced_limit(resources, placed):
+    if len(resources.keys() - placed) > V2_LEGACY_INVENTORY_LIMIT:
+        raise Problem("LIMIT_EXCEEDED")
+
+
+def _validate_v2(content, publishing, *, item_capacity):
     if not isinstance(content, dict) or set(content) != {
         "instructionText",
         "resources",
@@ -127,16 +187,15 @@ def validate_v2(content, *, publishing=False):
         raise Problem("INVALID_DEFINITION")
     _in_field(
         "/instructionText",
-        validate_label,
+        validate_instructions,
         content["instructionText"],
-        limit=2000,
-        empty=True,
     )
     resources = _in_field(
-        "/resources", _v2_rows, content, "resources", "resourceId", 500
+        "/resources", _v2_rows, content, "resources", "resourceId",
+        V2_ITEM_ROW_LIMIT if item_capacity else V2_LEGACY_INVENTORY_LIMIT,
     )
     nodes = _in_field(
-        "/occurrences", _v2_rows, content, "occurrences", "occurrenceId", 1000
+        _OCCURRENCES_PATH, _v2_rows, content, "occurrences", "occurrenceId", V2_OCCURRENCE_LIMIT
     )
     tasks = _in_field("/tasks", _v2_rows, content, "tasks", "taskId", 20)
     for index, resource in enumerate(resources.values()):
@@ -147,13 +206,15 @@ def validate_v2(content, *, publishing=False):
                     {
                         "path": f"/resources/{index}",
                         "code": "INVALID_DEFINITION",
-                        "message": "Invalid resource definition",
+                        "message": "Invalid item definition" if item_capacity else "Invalid resource definition",
                     }
                 ],
             )
         _in_field(f"/resources/{index}/label", validate_label, resource["label"])
-    _in_field("/occurrences", _v2_topology, nodes, resources)
+    _in_field(_OCCURRENCES_PATH, _v2_topology, nodes, resources)
     placed = {node.get("resourceId") for node in nodes.values()}
+    if item_capacity:
+        _in_field("/resources", _unplaced_limit, resources, placed)
     if publishing and not tasks:
         raise Problem(
             "INVALID_TASK",
@@ -198,7 +259,7 @@ def patch_v2(before, changes):
         if not isinstance(delta, dict) or set(delta) - {"upsert", "remove", "order"}:
             raise Problem("INVALID_DEFINITION")
         upsert, remove = delta.get("upsert", []), delta.get("remove", [])
-        sizes = {"resources": 500, "occurrences": 1000, "tasks": 20}
+        sizes = {"resources": V2_ITEM_ROW_LIMIT, "occurrences": V2_OCCURRENCE_LIMIT, "tasks": 20}
         if not isinstance(remove, list) or len(remove) > sizes[field]:
             raise Problem("LIMIT_EXCEEDED")
         removals = {identifier(value) for value in remove}
@@ -225,7 +286,13 @@ def patch_v2(before, changes):
             if order is not None
             else list(current.values())
         )
-    return validate_v2(result)
+    return normalize_item_write(result)
+
+
+def patch_item_v2(before, changes):
+    """Apply edits expressed against the normalized authoring baseline."""
+    # A scratch draft stores {} until its first save, not a typed definition.
+    return patch_v2(normalize_item_write(before) if before != {} else before, changes)
 
 
 def validate(content):
@@ -236,7 +303,7 @@ def validate(content):
         "tasks",
     }:
         raise Problem("INVALID_DEFINITION")
-    text(content["instructionText"], 2000, empty=True)
+    validate_instructions(content["instructionText"])
     for key, limit, id_field in [
         ("resources", TREE_NODE_LIMIT, "resourceId"),
         ("occurrences", TREE_NODE_LIMIT, "occurrenceId"),

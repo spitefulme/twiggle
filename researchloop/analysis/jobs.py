@@ -321,6 +321,9 @@ def _checked(claimed, *, renew=True):
     if job.lease_expires_at is None or now >= job.lease_expires_at:
         raise Problem("ANALYSIS_FENCED", 409)
     authorize_actor(job.actor_id, claimed.workspace_id)
+    from researchloop.governance.operational import assert_source
+    source = AnalysisCohort.objects.values('study_id','subject_references').get(pk=job.cohort_id)
+    assert_source(claimed.workspace_id, source['study_id'], source['subject_references'])
     annotation = AnnotationState.objects.filter(version_id=job.version_id).first()
     # The fence needs one scalar, not a materialized immutable cohort snapshot
     # (up to1000 responses) on every bounded cancellation/authority check.
@@ -492,7 +495,7 @@ def status(user, study_id, version_id, job_id):
         return payload
 
 
-def result(user, study_id, version_id, job_id):
+def _result_record(user, study_id, version_id, job_id):
     payload = status(user, study_id, version_id, job_id)
     if payload["state"] != "succeeded":
         raise Problem("ANALYSIS_NOT_READY", 503)
@@ -518,7 +521,17 @@ def result(user, study_id, version_id, job_id):
         stored = AnalysisResult.objects.filter(cohort=job.cohort).first()
         if stored is None:
             raise Problem("ANALYSIS_NOT_READY", 503)
-        return stored.payload
+        return stored, job.cohort.fingerprint
+
+
+def result(user, study_id, version_id, job_id):
+    stored, _ = _result_record(user, study_id, version_id, job_id)
+    return stored.payload
+
+
+def result_with_identity(user, study_id, version_id, job_id):
+    stored, fingerprint = _result_record(user, study_id, version_id, job_id)
+    return {**stored.payload, 'analysisId': str(stored.pk), 'cohortFingerprint': fingerprint}
 
 
 def latest(user, study_id, version_id, metric="immediate"):

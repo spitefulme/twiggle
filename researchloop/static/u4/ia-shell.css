@@ -1,0 +1,15 @@
+.u2-results .ia-launch{display:none;margin:0;padding:0;border:0;min-width:0}
+.u2-results.tree-presentation .ia-launch{display:block}
+.ia-launch .u4-result-notice:empty,.ia-launch .ia-preview-host:empty{display:none}
+.u2-results .ia-launch .u4-draft-launch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+.u2-results .ia-launch .u4-draft-launch button{min-height:44px;font-size:17px;padding:6px 16px}
+.u2-results .ia-launch.ia-choosing .u4-draft-launch,.ia-launch.ia-choosing~.ia-results-source{display:none}
+
+@media(min-width:960px){.u2-results .ia-launch:not([data-ia-screen]) .u4-draft-launch{float:right;margin:-48px 0 0}}
+body.researcher .u2-results:has(.ia-launch[data-ia-screen]) :is(.results-heading-actions,.u2-result-tabs,.ia-results-source,.u2-result-filters,.u4-card-right,.u4-draft-launch),body.researcher:has(.ia-launch[data-ia-screen]) :is(#editor-title,#editor-subtitle){display:none!important}
+body.researcher .u2-results:has(.ia-launch[data-ia-screen]) :is(.u2-results-workspace,.u2-result-main,.ia-launch){display:block!important;margin:0;padding:0;max-width:none;width:100%;min-width:0}
+.ia-workspace[open]{display:block;position:relative;width:100%;min-width:0;background:#f1f4f8}
+/* Use the same full-width breakout as the Results plot, rather than the reading column. */
+body.researcher .u2-results .ia-launch[data-ia-screen] > :is(.ia-preview-host,div:has(> .ia-workspace)) {width:calc(100vw - 32px);max-width:none;margin-inline:calc((100% - 100vw + 32px)/2)}
+@media(min-width:681px){.ia-workspace .ia-editor{--ia-gutter:clamp(12px,1.6vw,24px)}
+.ia-workspace .ia-editor .ia-forest>.ia-node{width:clamp(222px,calc(23.8vw - 24px),356px)}}

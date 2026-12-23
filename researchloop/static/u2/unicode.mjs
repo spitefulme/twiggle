@@ -95,6 +95,16 @@ export function tokens(value){
  if(token)result.push(token);
  return result;
 }
+// Instructions alone allow tabs and all common line endings. Return raw text;
+// Unicode17 graphemes (including CRLF as one) match the visible counter/server.
+export function validateInstructions(value){
+ if(typeof value!=='string')return {valid:false,code:'INVALID_LABEL'};
+ const safe=validateLabel(value.replace(/[\t\r\n]/g,''),{limit:Infinity,empty:true});
+ if(!safe.valid)return safe;
+ const count=graphemes(value).length;
+ if(count>2000)return {valid:false,code:'LABEL_LENGTH_LIMIT'};
+ return {valid:true,raw:value,graphemes:count};
+}
 export function validateLabel(value,{participant=false,limit=120,empty=false}={}){
  if(typeof value!=='string')return {valid:false,code:'INVALID_LABEL'};
  for(const ch of value)if(property(ch.codePointAt(0),data.unsafe)==='unsafe'&&!['\u200c','\u200d'].includes(ch))

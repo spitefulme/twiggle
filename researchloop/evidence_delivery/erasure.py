@@ -5,7 +5,8 @@ from contextlib import ExitStack
 
 from django.db import transaction
 
-from researchloop.evidence_delivery import intents, storage
+from researchloop.evidence_delivery import intents, storage, display_name_erasure
+from researchloop.analysis import delivery
 from researchloop.evidence_delivery.models import (
     Candidate,
     DownloadGrant,
@@ -20,6 +21,11 @@ from django.db.models import Q
 
 
 def erase_scoped_delivery(workspace_id, study_id, subjects, *, whole_study, custody):
+    if whole_study:
+        display_name_erasure.erase_study(workspace_id, study_id)
+    else:
+        display_name_erasure.erase_cohorts(workspace_id,
+            delivery.affected_cohort_ids(workspace_id, subjects, study_id=study_id))
     selected = Selection.objects.filter(workspace_id=workspace_id, study_id=study_id)
     if not whole_study:
         affected = Q(pk__in=[])
@@ -58,6 +64,8 @@ def purge(workspace_id, subject, generation, command_id):
         _, suppressed = check_suppression(workspace_id)
         if subject not in suppressed:
             raise Problem("SUPPRESSION_REQUIRED", 409)
+        display_name_erasure.erase_cohorts(workspace_id,
+            delivery.affected_cohort_ids(workspace_id, [subject]))
         selected = Selection.objects.select_for_update().filter(
             workspace_id=workspace_id,
             revoked=False,

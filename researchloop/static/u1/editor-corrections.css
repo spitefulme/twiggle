@@ -1,0 +1,78 @@
+/* Shared researcher inventory-row primitive. Leaf rows reserve no empty marker column;
+   branch disclosure follows text, while nested subtree indentation remains meaningful. */
+body.researcher[data-view=editor][data-step=content]{
+ --author-row-grip:44px;
+ & #editor .author-interactions .object-row>.row-menu{width:44px;justify-self:end}
+ & #editor .author-interactions .u2-group-row>.group-counter{grid-column:2;grid-row:2}
+ & #editor .author-interactions .u2-group-inline-actions{grid-column:2/-1;grid-row:2}
+ & #editor .author-interactions .object-row{display:grid;grid-template-columns:var(--author-row-grip) minmax(0,1fr) 44px;gap:0}
+ & #editor .author-interactions .object-row>.u2-drag-handle{grid-column:1;grid-row:1}
+ & #editor .author-interactions .object-row>label{grid-column:2;grid-row:1}
+ & #editor .author-interactions .object-row>.row-menu{grid-column:3;grid-row:1}
+ & #editor .author-interactions .object-row>[data-testid=group-disclosure]:disabled{display:none}
+ & #editor .author-interactions .u2-group-row:has(>[data-testid=group-disclosure]:not(:disabled)){grid-template-columns:var(--author-row-grip) minmax(0,1fr) 44px 44px}
+ & #editor .author-interactions .u2-group-row>[data-testid=group-disclosure]:not(:disabled){grid-column:3;grid-row:1;width:44px}
+ & #editor .author-interactions .u2-group-row:has(>[data-testid=group-disclosure]:not(:disabled))>.row-menu{grid-column:4}
+ & .author-interactions .u2-drag-handle{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+ & .author-interactions.author-gesture-active,& .author-interactions.author-gesture-active *{user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important}
+}
+/* Researcher-only corrections. Participant rendering and Publish design are owned elsewhere. */
+body.researcher[data-view=editor]{
+ & #editor .mobile-context{display:block;margin:0 0 12px}
+ & #editor #step-context{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:44px}
+ & #editor #step-context .editor-previous{display:grid;place-items:center;flex:0 0 44px;width:44px;min-width:44px;height:44px;padding:0;font:28px Georgia,serif;color:#315fab;background:transparent;border:0}
+ & #editor #step-context .phone-step-navigation{font:16px/1.4 Georgia,serif;letter-spacing:0;min-height:44px;white-space:normal;overflow-wrap:normal;word-break:normal}
+ & #editor #step-context .phone-progress{margin-left:auto}
+ & #editor #task-footer button,& #editor #task-footer a{white-space:normal;overflow-wrap:normal;word-break:normal;min-height:48px}
+ & #editor .author-interactions .object-row[hidden],& .author-interactions .author-group-unit[hidden]{display:none!important}
+ & #editor .author-interactions .object-row input{touch-action:pan-y}
+ & .author-interactions .u2-drag-handle{touch-action:none;min-width:44px;min-height:44px}
+ & .author-interactions.author-pointer-active :is(.u2-reorder-target,.u2-author-destination,.u2-create-target,.u2-pickup-bar){display:none!important}
+ & .author-insertion-gap{box-sizing:border-box;min-height:56px;border:2px dashed #7196c6;border-radius:10px;background:#e6eef9;margin-bottom:8px;pointer-events:none}
+ & .author-gap-invalid{opacity:.35}
+ & .author-drag-ghost{box-sizing:border-box;position:fixed;z-index:1000;pointer-events:none;padding:12px 16px;border:1px solid #8ea7c7;border-radius:10px;background:white;color:#172b47;box-shadow:0 8px 24px #172b4733;font:18px/1.4 Georgia,serif;overflow-wrap:normal}
+ & .author-interactions [data-testid=author-undo]{min-height:44px;font-size:16px;white-space:nowrap}
+}
+/* Use the same shell for both authoring methods, without changing tree activity. */
+body.researcher[data-view=editor]:is([data-method=tree-test-v2],[data-method=tree-test]){
+ & .brand-header{height:64px;padding:0 32px;gap:12px;background:white;border-bottom:1px solid #d6e0ec;display:flex;flex-wrap:nowrap;position:relative;z-index:5}
+ & .brand-header>.brand{font:24px Georgia,serif;border-right:1px solid #d6e0ec;padding-right:28px;gap:0}
+ & .brand-mark,& .brand-header>nav:not(.card-header-steps){display:none}
+ & .card-header-identity{display:flex;align-items:center;gap:4px;min-width:0;flex:0 1 235px}
+ & .card-header-identity>button{width:44px;min-width:44px;padding:0;font:24px Georgia,serif;color:#315fab}
+ & .card-header-identity>div{min-width:0}
+ & .card-study-title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:16px/1.3 Georgia,serif}
+ & .card-header-steps{display:flex;align-self:stretch;align-items:stretch;gap:4px;margin-right:auto;flex:0 0 auto}
+ & .card-step{display:flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:0;border-radius:0;border-bottom:3px solid transparent;padding:0 8px;color:#475266;font:16px Georgia,serif;min-width:0;min-height:44px;white-space:nowrap}
+ & .card-step[aria-current=step]{border-bottom-color:#315fab;color:#172b47}
+ & .step-number{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e8edf4;color:#61718a;font-size:13px;flex:none}
+ & .card-step[aria-current=step] .step-number{background:#315fab;color:white}
+ & .brand-header>#header-preview,& .brand-header>[data-testid=header-settings]{display:block;flex:none;min-height:46px;padding:8px 18px;border:1px solid #d6e0ec;border-radius:9px;font:16px Georgia,serif;background:white;color:#172b47}
+ & #editor-subtitle{overflow-wrap:anywhere}
+ & .step-rail{display:none}
+ & #editor{display:block}
+}
+@media(max-width:767px){
+ body.researcher[data-view=editor][data-method][data-step] .brand-header>#header-preview{width:auto;min-width:90px;padding:8px 12px;white-space:nowrap;overflow-wrap:normal;word-break:normal}
+ body.researcher[data-view=editor]{
+  & #editor #task-footer{display:flex;flex-direction:column;align-items:stretch;gap:8px;position:static;padding:20px 0 0}
+  & #editor #task-footer>button,& #editor #task-footer>a{box-sizing:border-box;display:block;width:100%;max-width:none;min-width:0;flex:0 0 auto;margin:0;padding:12px 16px;min-height:48px;text-align:center;font-size:18px;line-height:1.4;white-space:normal;overflow-wrap:normal;word-break:normal}
+  & #editor #task-footer .primary{order:1;width:100%;margin:0}
+  & #editor #task-footer [data-testid=draft-save]{order:2;width:100%;margin:0}
+  & #editor #task-footer>span{order:3;flex:0 0 auto;width:100%;margin:0}
+  & #editor #step-context .phone-progress{width:56px;min-width:56px;flex:0 0 56px}
+ }
+ body.researcher[data-view=editor]:is([data-method=tree-test-v2],[data-method=tree-test]) .editor-main{padding:20px 16px 28px;width:100%;min-width:0}
+}
+/* The five-step tree header needs room for its fixed actions and single-line
+   labels. Below that width, keep the existing step picker in the editor. */
+@media(width < 1024px){
+ body.researcher[data-view=editor]:is([data-method=tree-test-v2],[data-method=tree-test]){
+  & .brand-header{padding:8px 16px;height:auto;min-height:64px;gap:4px;flex-wrap:wrap}
+  & .brand-header>.brand{display:none}
+  & .card-header-identity{flex:1;min-width:0}
+  & .card-header-steps{display:none}
+  & .brand-header>#header-preview{padding:8px 12px}
+  & .brand-header>[data-testid=header-settings]{display:block;width:44px;min-width:44px;padding:0}
+ }
+}

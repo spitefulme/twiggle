@@ -1,0 +1,34 @@
+@font-face{font-family:'Source Serif 4';src:url('/static/fonts/SourceSerif4-latin.woff2') format('woff2');font-style:normal;font-weight:200 900;font-display:swap}
+@font-face{font-family:'Inter Tight';src:url('/static/fonts/InterTight-variable.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url('/static/fonts/Inter-latin.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+/* One owning ramp for Cards/Content, Instructions and Publish, not a Publish skin. */
+/* Card identity is not an action label, even when its disclosure is a button. */
+body.researcher[data-view=editor][data-step=results] .u2-results :is(.tree-card-label,.matrix-label-content,.matrix-label){font-family:var(--twiggle-font-card-label)!important}
+body.researcher[data-view=editor]:is([data-step=content],[data-step=rules],[data-step=publish],[data-step=results]){
+ --researcher-serif:var(--twiggle-font-heading);--researcher-sans:var(--twiggle-font-body);
+ font-family:var(--researcher-serif);
+ & :is(h1,h2,h3,button,input,textarea,select,summary,.brand,.card-study-title,.publish-results,.publish-button){font-family:var(--researcher-serif)!important}
+ & :is(p,.muted,.inventory-hint,.instruction-count,.publish-link-preview,.publish-disclosure-subtitle,.phone-step-navigation,.publish-checks){font-family:var(--researcher-sans)!important}
+ & #step-context .phone-step-navigation{font-size:16px;letter-spacing:0}
+ & .card-study-title{font-weight:600}
+ & .phone-progress{display:flex;gap:6px;min-width:56px}
+ & .phone-progress i{width:36px;height:4px;border-radius:2px;background:#d6e0ec}
+ & #editor #step-context .phone-progress i[data-complete=true]{background:#3e7b27}
+ & #editor #step-context .phone-progress i[data-current=true]{background:#2f5da8}
+ & .card-step:not([aria-current=step]) .step-number:not([data-complete=true]){color:var(--editor-muted)}
+ & .card-step .step-number[data-complete=true]{color:#3e7b27;background:#e3efd6}
+ & .card-header-identity #status::after{content:' · Tree test'}
+ 
+ & .card-header-steps .card-step{font-family:var(--researcher-sans)!important}
+}
+body.researcher[data-view=editor][data-method=card-sort]:is([data-step=content],[data-step=rules],[data-step=publish],[data-step=results]) .card-header-identity #status::after{content:' · Card sort'}
+@media(min-width:768px){body.researcher[data-view=editor]:is([data-step=content],[data-step=rules],[data-step=publish],[data-step=results]){
+ & #editor #step-context .phone-step-navigation:not([data-step-name=""])::after{content:' · ' attr(data-step-name)}
+ & #editor #step-context .phone-progress{margin-left:8px;width:120px;flex:0 0 120px}
+}}
+@media(max-width:767px){body.researcher[data-view=editor][data-method][data-step]:is([data-step=content],[data-step=rules],[data-step=publish],[data-step=results]){
+ & .brand-header{box-sizing:border-box;height:56px;min-height:56px;flex-wrap:nowrap;padding:4px 16px 4px 16px}
+ & .card-study-title{font-size:16px;line-height:1.3}
+ & .card-header-identity #status{font-size:16px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+}}
+
