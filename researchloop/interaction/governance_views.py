@@ -35,6 +35,7 @@ def shell(request):
         "u5/governance.html",
         {
             "workspace_id": member.workspace_id,
+            "section": request.path.strip("/").partition("/")[2] or "members",
             "erasure_available": authority.admission_available(),
         },
     )

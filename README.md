@@ -2,17 +2,17 @@
 
 Self-hosted, mobile-first card sorting and tree testing. Researchers author and publish immutable study versions; participants join through a capability link without an account; researchers inspect results and download evidence.
 
-## What's new in v0.2.0
+## What's new in v0.2.1
 
-Start a tree test from scratch or copy a saved information architecture into a separate, unpublished study. Every item can contain other items. Tasks accept the exact path you select by default. If the same item appears in several places, you can choose to accept any linked path instead.
+Workspace admins can now switch between member access, activity and study erasure using separate tabs with direct links. The self-hosted package keeps erasure disabled. The Studies list and new study form have updated layouts, with a new Twiggle mark throughout the app.
 
-**[Download Twiggle v0.2.0 (ZIP)](https://github.com/spitefulme/twiggle/releases/download/v0.2.0/twiggle-v0.2.0.zip)** · [Release notes and checksum](https://github.com/spitefulme/twiggle/releases/tag/v0.2.0)
+**[Download Twiggle v0.2.1 (ZIP)](https://github.com/spitefulme/twiggle/releases/download/v0.2.1/twiggle-v0.2.1.zip)** · [Release notes and checksum](https://github.com/spitefulme/twiggle/releases/tag/v0.2.1)
 
 ## Install
 
-For a fresh install from the ZIP, extract it, open a terminal in `twiggle-v0.2.0` and start with `./setup.sh` below. Skip the two Git commands. If your extractor removed executable permissions, run `chmod +x setup.sh twiggle.sh ops/*.sh` first.
+For a fresh install from the ZIP, extract it, open a terminal in `twiggle-v0.2.1` and start with `./setup.sh` below. Skip the two Git commands. If your extractor removed executable permissions, run `chmod +x setup.sh twiggle.sh ops/*.sh` first.
 
-Already running Twiggle? [Back up and upgrade](docs/operations.md#upgrade) instead. This release adds a database migration for analysis display names. Keep your original `installation.env` and project name.
+Already running Twiggle? [Back up and upgrade](docs/operations.md#upgrade) instead. Keep your original `installation.env` and project name.
 
 Prerequisites: **Git** (only for cloning), **Docker Engine/Desktop with Docker Compose v2**, a POSIX shell, Internet access for the initial image/package build, and an available loopback port. On Windows use **WSL2** with Docker Desktop integration, not Command Prompt/PowerShell. No host Python, Node, PostgreSQL or paid service is needed.
 

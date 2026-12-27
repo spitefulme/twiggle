@@ -32,7 +32,7 @@ body.researcher:has(#route-loading[data-tree-shell]:not([hidden]),.u2-results[da
  background:var(--twiggle-canvas);
  min-height:100dvh;
  & .brand-header{height:var(--tree-boot-header);min-height:0;padding:0 32px;gap:12px;background:white;border-bottom:1px solid var(--twiggle-line);flex-wrap:nowrap}
- & .brand-header>.brand{font:24px var(--twiggle-font-heading);color:var(--twiggle-ink);border-right:1px solid var(--twiggle-line);padding-right:28px;gap:0}
+ & .brand-header>.brand{color:var(--twiggle-ink);border-right:1px solid var(--twiggle-line);padding-right:28px;gap:0}
  & .brand-header>:not(.brand,.tree-loading-chrome),& .brand-mark{display:none!important}
  & .tree-loading-chrome{display:flex;flex:1;align-items:center;gap:12px;min-width:0}
  & .tree-loading-chrome a{display:grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid var(--twiggle-line);border-radius:50%;color:#315fab}
