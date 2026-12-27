@@ -1,26 +1,29 @@
 /* Studies is a workspace surface, not an individual editor. Reuse the owning
    researcher semantic tokens/fonts; no dashboard palette or method overrides. */
 body.researcher:not([data-view=studies-view]) #workspace-governance{display:none}
-body.researcher[data-view=studies-view]{
+body.researcher:is([data-view=studies-view],[data-view=setup-view]){
  background:var(--twiggle-canvas);color:var(--twiggle-ink);font:400 18px/1.5 var(--twiggle-font-body);
  & .brand-header{height:64px;padding:8px 32px;gap:16px;border-color:var(--twiggle-line);background:var(--twiggle-surface)}
  & .brand-header>nav,& .brand-mark,& #header-preview{display:none}
  & .brand{font:500 22px/1.2 var(--twiggle-font-heading);color:var(--twiggle-ink)}
  /* Keep live announcements available without leaking editor save state. */
  & #status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
- & #workspace-governance{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-height:48px;width:188px;flex:none;padding:8px 16px;white-space:nowrap;border:1px solid var(--twiggle-line);border-radius:var(--twiggle-radius-control);font:600 17px/21px var(--twiggle-font-heading);text-decoration:none;color:var(--twiggle-ink);background:var(--twiggle-surface)}
- & .studies-view{max-width:1120px;margin:0 auto;padding:48px 24px 64px}
+ & #workspace-governance{margin-left:auto;width:188px;flex:none}
+ & .workspace-action.secondary{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 16px;white-space:nowrap;border:1px solid var(--twiggle-line);border-radius:var(--twiggle-radius-control);font:600 17px/21px var(--twiggle-font-heading);text-decoration:none;color:var(--twiggle-ink);background:var(--twiggle-surface)}
+ & :is(.studies-view,.setup-view){max-width:1120px;margin:0 auto;padding:48px 24px 64px}
  & .title-row{margin:0 0 20px;gap:24px;align-items:center}
  & .title-row>div{min-width:0}
  & h1{font:400 32px/39px var(--twiggle-font-heading);letter-spacing:0;margin:0 0 6px}
- & .title-row p{font:400 16px/20px var(--twiggle-font-body);color:var(--twiggle-muted);margin:0}
+ & :is(.title-row p,.workspace-note){font:400 16px/20px var(--twiggle-font-body);color:var(--twiggle-muted);margin:0}
  & button{font:400 18px/1.4 var(--twiggle-font-heading);min-height:48px}
- & #new-study{flex:none;width:156px;background:var(--twiggle-action);color:var(--twiggle-ink);padding:10px 16px;font:600 17px/21px var(--twiggle-font-heading);white-space:nowrap}
- & .studies-search{width:calc((100% - 24px)/2);margin:0;font:600 16px/22px var(--twiggle-font-body)}
- & #study-search{margin-top:8px;height:52px;font:400 18px/28px var(--twiggle-font-body);background:var(--twiggle-surface);color:var(--twiggle-ink);border-radius:8px}
- & #study-search::placeholder{color:var(--twiggle-ink);opacity:1}
+ & #new-study{flex:none;width:156px;white-space:nowrap}
+ & .workspace-action.primary{background:var(--twiggle-action);color:var(--twiggle-ink);padding:10px 16px;font:600 17px/21px var(--twiggle-font-heading)}
+ & .studies-search{width:calc((100% - 24px)/2)}
+ & .workspace-label{margin:0;font:600 16px/22px var(--twiggle-font-body)}
+ & .workspace-input{margin-top:8px;height:52px;font:400 18px/28px var(--twiggle-font-body);background:var(--twiggle-surface);color:var(--twiggle-ink);border-radius:8px}
+ & .workspace-input::placeholder{color:var(--twiggle-ink);opacity:1}
  & .study-list{margin-top:20px;gap:24px;align-items:start;grid-template-columns:minmax(0,1fr);max-width:880px}
- & .study-card{position:relative;display:flex;gap:12px;padding:19px;min-width:0;border-color:var(--twiggle-line);border-radius:16px;background:var(--twiggle-surface);color:var(--twiggle-ink)}
+ & :is(.study-card,.workspace-choice){position:relative;display:flex;gap:12px;padding:19px;min-width:0;border-color:var(--twiggle-line);border-radius:16px;background:var(--twiggle-surface);color:var(--twiggle-ink)}
  /* The open overflow card is raised so its menu overlays later cards. */
  & .study-card[data-menu-open=true]{z-index:3}
  & .study-badges{display:flex;flex-wrap:wrap;gap:8px}
@@ -30,7 +33,8 @@ body.researcher[data-view=studies-view]{
  & .study-status[data-tone=revoked]{background:var(--twiggle-status-danger-surface);color:var(--twiggle-status-danger-ink)}
  & .study-status[data-tone=paused]{background:var(--twiggle-status-warning-surface);color:var(--twiggle-status-warning-ink)}
  & .study-status:is([data-tone=draft],[data-tone=closed]){padding:3px 11px;border:1px solid var(--twiggle-line);background:var(--twiggle-surface);color:var(--twiggle-muted)}
- & .study-title{font:500 22px/26.4px var(--twiggle-font-heading);color:var(--twiggle-link);margin:0;overflow-wrap:anywhere;letter-spacing:0}
+ & .study-title{color:var(--twiggle-link)}
+ & :is(.study-title,.workspace-choice label){font:500 22px/26.4px var(--twiggle-font-heading);margin:0;overflow-wrap:anywhere;letter-spacing:0}
  & .study-title a{color:inherit;text-decoration:none}
  & .study-title a:hover{text-decoration:underline}
  & .study-publication{font:400 16px/20px var(--twiggle-font-body);color:var(--twiggle-muted);margin:0;overflow-wrap:anywhere}
@@ -45,10 +49,10 @@ body.researcher[data-view=studies-view]{
  & .studies-state h2{font:400 26px/1.3 var(--twiggle-font-heading)}
  & :is(a,button,input):focus-visible{outline:3px solid var(--twiggle-link);outline-offset:3px}
 }
-@media(max-width:767px){body.researcher[data-view=studies-view]{
+@media(max-width:767px){body.researcher:is([data-view=studies-view],[data-view=setup-view]){
  & .brand-header{padding-inline:16px;gap:8px}
  & #workspace-governance{padding-inline:12px}
- & .studies-view{padding:28px 16px 48px;margin:0 auto}
+ & :is(.studies-view,.setup-view){padding:28px 16px 48px;margin:0 auto}
  & .title-row{display:flex;flex-direction:column;align-items:stretch;gap:16px;margin-bottom:20px}
  & .studies-search{width:100%}
  & .study-list{grid-template-columns:minmax(0,1fr);gap:16px}
@@ -62,8 +66,8 @@ body.researcher[data-view=studies-view]{
  & .study-more-menu a:hover{background:var(--twiggle-canvas)}
  & .study-more-menu a:focus-visible{outline-offset:-3px}
 }}
-@media(max-width:359px){body.researcher[data-view=studies-view]{
+@media(max-width:359px){body.researcher:is([data-view=studies-view],[data-view=setup-view]){
  /* Approved 320 stress board: 16px card side padding (cv2.space.l). */
- & .study-card{padding:15px}
+ & :is(.study-card,.workspace-choice){padding:15px}
  & .study-more-menu{right:15px;max-width:calc(100% - 30px)}
 }}

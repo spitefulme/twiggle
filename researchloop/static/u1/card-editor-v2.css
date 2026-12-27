@@ -4,7 +4,7 @@ body.researcher[data-view=editor][data-method=card-sort]{
  --card-canvas:var(--editor-canvas,#eef2f7);--card-ink:var(--editor-ink,#172b47);--card-muted:var(--editor-muted,#475266);--card-line:var(--editor-line,#d6e0ec);--card-blue:var(--editor-link,#315fab);
  background:var(--card-canvas);color:var(--card-ink);
  & .brand-header{height:64px;padding:0 32px;gap:12px;background:white;border-bottom:1px solid var(--card-line);display:flex;flex-wrap:nowrap;position:relative;z-index:5}
- & .brand-header>.brand{font:24px Georgia,serif;border-right:1px solid var(--card-line);padding-right:28px;gap:0}
+ & .brand-header>.brand{border-right:1px solid var(--card-line);padding-right:28px;gap:0}
  & .brand-mark,& .brand-header>nav:not(.card-header-steps){display:none}
  & .card-header-identity{display:flex;align-items:center;gap:4px;min-width:0;flex:0 1 235px}
  & .card-header-identity>button{width:44px;min-width:44px;padding:0;font:24px Georgia,serif;color:var(--card-blue)}

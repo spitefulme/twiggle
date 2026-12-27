@@ -16,7 +16,7 @@ urlpatterns += [
         r"^studies/(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})/(?:basics|content|rules|preview|publish|results)/$",
         views.shell,
     ),
-    re_path(r"^governance/(?:members|audit)/$", governance_views.shell),
+    re_path(r"^governance/(?:members|audit|erasure)/$", governance_views.shell),
     re_path(r"^participant/(?P<capability>[^/]+)/(?:introduction|workspace|tasks-complete|receipt)/?$", views.participant_shell),
     re_path(r"^recruit/(?P<capability>[^/]+)/declined/?$", views.participant_shell),
     path("recruit/<str:capability>/versions/<uuid:version_id>", views.participant_shell),

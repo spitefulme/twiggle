@@ -8,7 +8,10 @@ test('Given portable origin and absent erasure authority, public/CSRF/cross-orig
  expect((await page.request.post('/api/v1/auth/session',{data:{username:'nobody',password:'invalid-test-only'}})).status()).toBe(403);
  expect((await page.request.post('/api/v1/auth/session',{headers:{Origin:'https://different.invalid'},data:{}})).status()).toBe(403);
  await signIn(page);await page.goto('/governance/');
- await expect(page.getByText('Study erasure is unavailable in this local workspace.')).toBeVisible();
+ await page.locator('#governance-erasure-tab').click();
+ await expect(page.getByText('Study erasure isn’t available right now')).toBeVisible();
+ await page.reload();
+ await expect(page.locator('#governance-erasure-panel')).toBeVisible();
  const result=await page.evaluate(async()=>{
   const {api}=await import('/static/u1/api.mjs');const before=await api('/studies');
   const workspace=document.querySelector('main').dataset.workspace;

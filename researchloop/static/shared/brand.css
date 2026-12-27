@@ -1,0 +1,29 @@
+/* Twiggle: monochrome single-leaf mark and live, accessible Studies lettering. */
+body.researcher .brand-header > a.brand, body .spatial-header > strong.spatial-brand {
+  --twiggle-brand-size: 22px;
+  color: var(--twiggle-ink, #243044);
+  font: 500 var(--twiggle-brand-size)/1.2 var(--twiggle-font-heading, 'Source Serif 4', Georgia, serif);
+  white-space: nowrap;
+  gap: 0;
+}
+body .brand-header > a.brand::before, body .spatial-header > strong.spatial-brand::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  margin-inline-end: .273em;
+  background: url('./twiggle.svg') center / contain no-repeat;
+}
+@media (max-width: 379px) {
+  body.workspace-admin .brand-header { gap: 8px; }
+  body.workspace-admin .governance-header-label { padding-inline: 10px; }
+  body.workspace-admin .brand-header > a.brand,
+  body .spatial-header > strong.spatial-brand,
+  body.researcher[data-view=studies-view] .brand-header > a.brand {
+    --twiggle-brand-size: 18px;
+    font-size: var(--twiggle-brand-size);
+  }
+  body.researcher[data-view=studies-view] .brand-header #workspace-governance { width: auto; }
+}

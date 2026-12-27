@@ -36,7 +36,7 @@ body.researcher[data-view=editor]{
 /* Use the same shell for both authoring methods, without changing tree activity. */
 body.researcher[data-view=editor]:is([data-method=tree-test-v2],[data-method=tree-test]){
  & .brand-header{height:64px;padding:0 32px;gap:12px;background:white;border-bottom:1px solid #d6e0ec;display:flex;flex-wrap:nowrap;position:relative;z-index:5}
- & .brand-header>.brand{font:24px Georgia,serif;border-right:1px solid #d6e0ec;padding-right:28px;gap:0}
+ & .brand-header>.brand{border-right:1px solid #d6e0ec;padding-right:28px;gap:0}
  & .brand-mark,& .brand-header>nav:not(.card-header-steps){display:none}
  & .card-header-identity{display:flex;align-items:center;gap:4px;min-width:0;flex:0 1 235px}
  & .card-header-identity>button{width:44px;min-width:44px;padding:0;font:24px Georgia,serif;color:#315fab}
